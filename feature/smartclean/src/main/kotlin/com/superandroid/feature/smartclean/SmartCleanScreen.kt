@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -122,7 +123,7 @@ fun SmartCleanScreen(
                 SmartCleanEffect.PlayWarning -> haptics?.warningDoublePulse()
                 SmartCleanEffect.PlayCrescendo -> haptics?.crescendo()
                 SmartCleanEffect.PlaySoftThud -> haptics?.softThud()
-                is SmartCleanEffect.ShowMessage -> Unit
+                is SmartCleanEffect.ShowMessage -> Toast.makeText(context, effect.text, Toast.LENGTH_SHORT).show()
             }
         }
     }

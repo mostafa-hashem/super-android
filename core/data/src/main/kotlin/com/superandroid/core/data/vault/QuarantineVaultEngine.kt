@@ -45,58 +45,61 @@ class QuarantineVaultEngine(
         nowMs: Long = System.currentTimeMillis(),
         availableBytesOverride: Long? = null,
     ): VaultMoveResult {
-        if (!sourceFile.exists()) return VaultMoveResult.Failed("Source file does not exist")
-        val size = if (sourceFile.isDirectory) directorySize(sourceFile) else sourceFile.length()
-        val requiredBytes = (size * 1.15).toLong().coerceAtLeast(size)
-        val availableBytes = availableBytesOverride ?: vaultRootDir.usableSpace
+        var destFile: File? = null
+        return try {
+            if (!vaultRootDir.exists()) vaultRootDir.mkdirs()
+            if (!sourceFile.exists()) return VaultMoveResult.Failed("Source file does not exist")
+            val size = if (sourceFile.isDirectory) directorySize(sourceFile) else sourceFile.length()
+            val requiredBytes = (size * 1.15).toLong().coerceAtLeast(size)
+            val availableBytes = availableBytesOverride ?: vaultRootDir.usableSpace
 
-        if (availableBytes < requiredBytes) {
-            return VaultMoveResult.InsufficientSpace(requiredBytes, availableBytes)
-        }
+            if (availableBytes < requiredBytes) {
+                return VaultMoveResult.InsufficientSpace(requiredBytes, availableBytes)
+            }
 
-        val id = UUID.randomUUID().toString()
-        val destFile = File(vaultRootDir, "${id}_${sourceFile.name}")
-        val sha256 = if (sourceFile.isFile) sha256Hex(sourceFile) else "dir"
+            val id = UUID.randomUUID().toString()
+            val target = File(vaultRootDir, "${id}_${sourceFile.name}")
+            destFile = target
+            val sha256 = if (sourceFile.isFile) sha256Hex(sourceFile) else "dir"
 
-        // Try atomic same-volume rename first; fall back to verified copy + delete.
-        val moved = sourceFile.renameTo(destFile)
-        if (!moved) {
-            try {
+            // Try atomic same-volume rename first; fall back to verified copy + delete.
+            val moved = sourceFile.renameTo(target)
+            if (!moved) {
                 if (sourceFile.isDirectory) {
-                    sourceFile.copyRecursively(destFile, overwrite = false)
+                    sourceFile.copyRecursively(target, overwrite = false)
                 } else {
-                    sourceFile.copyTo(destFile, overwrite = false)
-                    val destHash = sha256Hex(destFile)
+                    sourceFile.copyTo(target, overwrite = false)
+                    val destHash = sha256Hex(target)
                     if (destHash != sha256) {
-                        destFile.delete()
+                        target.delete()
                         return VaultMoveResult.Failed("SHA-256 verification mismatch after copy")
                     }
                 }
                 val deleted = if (sourceFile.isDirectory) sourceFile.deleteRecursively() else sourceFile.delete()
                 if (!deleted) {
-                    destFile.deleteRecursively()
+                    target.deleteRecursively()
                     return VaultMoveResult.Failed("Could not remove original file after copy")
                 }
-            } catch (e: Exception) {
-                destFile.deleteRecursively()
-                return VaultMoveResult.Failed(e.message ?: "Failed to move file into Quarantine Vault")
             }
-        }
 
-        val expiresAt = nowMs + retentionDays * 86_400_000L
-        return VaultMoveResult.Success(
-            QuarantineItem(
-                id = id,
-                originalPath = sourceFile.absolutePath,
-                vaultPath = destFile.absolutePath,
-                displayName = sourceFile.name,
-                sizeBytes = size,
-                sha256 = sha256,
-                category = category,
-                deletedAtMs = nowMs,
-                expiresAtMs = expiresAt,
-            ),
-        )
+            val expiresAt = nowMs + retentionDays * 86_400_000L
+            VaultMoveResult.Success(
+                QuarantineItem(
+                    id = id,
+                    originalPath = sourceFile.absolutePath,
+                    vaultPath = target.absolutePath,
+                    displayName = sourceFile.name,
+                    sizeBytes = size,
+                    sha256 = sha256,
+                    category = category,
+                    deletedAtMs = nowMs,
+                    expiresAtMs = expiresAt,
+                ),
+            )
+        } catch (e: Exception) {
+            runCatching { destFile?.deleteRecursively() }
+            VaultMoveResult.Failed(e.message ?: "Failed to move file into Quarantine Vault")
+        }
     }
 
     fun restoreFromVault(

@@ -592,64 +592,69 @@ class SmartCleanViewModel
 
                     withContext(Dispatchers.IO) {
                         for (candidate in selected) {
-                            if (candidate.category == CleanCategory.APP_CACHES) {
-                                if (privilegeCoordinator.trimAllAppCaches()) {
-                                    succeeded++
-                                    freed += candidate.sizeBytes
-                                } else {
-                                    skipped++
-                                }
-                                continue
-                            }
-
-                            if (!pathPolicy.evaluateDeletion(candidate.path).isAllowed) {
-                                skipped++
-                                continue
-                            }
-
-                            val file = File(candidate.path)
-                            if (!file.exists()) {
-                                skipped++
-                                continue
-                            }
-
-                            if (plan.deleteMode == DeleteMode.DIRECT_PERMANENT) {
-                                val deleted = if (file.isDirectory) file.deleteRecursively() else file.delete()
-                                if (deleted && !file.exists()) {
-                                    succeeded++
-                                    freed += candidate.sizeBytes
-                                } else {
-                                    failed++
-                                    failures += FailureEntry(candidate.path, "Locked or permission denied")
-                                }
-                            } else {
-                                when (val res = vaultEngine.moveToVault(file, candidate.category)) {
-                                    is VaultMoveResult.Success -> {
-                                        quarantineDao.insert(
-                                            QuarantineItemEntity(
-                                                id = res.item.id,
-                                                originalPath = res.item.originalPath,
-                                                vaultPath = res.item.vaultPath,
-                                                displayName = res.item.displayName,
-                                                sizeBytes = res.item.sizeBytes,
-                                                sha256 = res.item.sha256,
-                                                category = res.item.category.name,
-                                                deletedAtMs = res.item.deletedAtMs,
-                                                expiresAtMs = res.item.expiresAtMs,
-                                            ),
-                                        )
+                            try {
+                                if (candidate.category == CleanCategory.APP_CACHES) {
+                                    if (privilegeCoordinator.trimAllAppCaches()) {
                                         succeeded++
-                                        freed += res.item.sizeBytes
+                                        freed += candidate.sizeBytes
+                                    } else {
+                                        skipped++
                                     }
-                                    is VaultMoveResult.InsufficientSpace -> {
+                                    continue
+                                }
+
+                                if (!pathPolicy.evaluateDeletion(candidate.path).isAllowed) {
+                                    skipped++
+                                    continue
+                                }
+
+                                val file = File(candidate.path)
+                                if (!file.exists()) {
+                                    skipped++
+                                    continue
+                                }
+
+                                if (plan.deleteMode == DeleteMode.DIRECT_PERMANENT) {
+                                    val deleted = if (file.isDirectory) file.deleteRecursively() else file.delete()
+                                    if (deleted && !file.exists()) {
+                                        succeeded++
+                                        freed += candidate.sizeBytes
+                                    } else {
                                         failed++
-                                        failures += FailureEntry(candidate.path, "Insufficient space for Quarantine Vault")
+                                        failures += FailureEntry(candidate.path, "Locked or permission denied")
                                     }
-                                    is VaultMoveResult.Failed -> {
-                                        failed++
-                                        failures += FailureEntry(candidate.path, res.reason)
+                                } else {
+                                    when (val res = vaultEngine.moveToVault(file, candidate.category)) {
+                                        is VaultMoveResult.Success -> {
+                                            quarantineDao.insert(
+                                                QuarantineItemEntity(
+                                                    id = res.item.id,
+                                                    originalPath = res.item.originalPath,
+                                                    vaultPath = res.item.vaultPath,
+                                                    displayName = res.item.displayName,
+                                                    sizeBytes = res.item.sizeBytes,
+                                                    sha256 = res.item.sha256,
+                                                    category = res.item.category.name,
+                                                    deletedAtMs = res.item.deletedAtMs,
+                                                    expiresAtMs = res.item.expiresAtMs,
+                                                ),
+                                            )
+                                            succeeded++
+                                            freed += res.item.sizeBytes
+                                        }
+                                        is VaultMoveResult.InsufficientSpace -> {
+                                            failed++
+                                            failures += FailureEntry(candidate.path, "Insufficient space for Quarantine Vault")
+                                        }
+                                        is VaultMoveResult.Failed -> {
+                                            failed++
+                                            failures += FailureEntry(candidate.path, res.reason)
+                                        }
                                     }
                                 }
+                            } catch (e: Exception) {
+                                failed++
+                                failures += FailureEntry(candidate.path, e.message ?: "Cleanup failed")
                             }
                         }
                     }
@@ -668,6 +673,13 @@ class SmartCleanViewModel
                                     freedBytes = freed,
                                     failures = failures.toImmutableList(),
                                 ),
+                        )
+                    }
+                } catch (e: Exception) {
+                    _state.update {
+                        it.copy(
+                            phase = SmartCleanPhase.ERROR,
+                            errorMessage = e.message ?: "Cleanup failed",
                         )
                     }
                 } finally {

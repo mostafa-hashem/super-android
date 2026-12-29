@@ -100,9 +100,40 @@ private fun resolveMimeType(file: File): String {
     }
 }
 
+private val browserPackageHints =
+    listOf("browser", "chrome", "firefox", "opera", "edge", "brave", "duckduckgo", "webview")
+
+private val knownFileManagerPackages =
+    listOf(
+        "com.mi.android.globalFileexplorer",
+        "com.android.fileexplorer",
+        "com.google.android.apps.nbu.files",
+        "com.sec.android.app.myfiles",
+        "com.google.android.documentsui",
+        "com.android.documentsui",
+    )
+
+private fun isBrowserPackage(packageName: String?): Boolean {
+    val pkg = packageName?.lowercase() ?: return false
+    return browserPackageHints.any { pkg.contains(it) }
+}
+
+private fun tryLaunchNonBrowser(
+    context: Context,
+    intent: Intent,
+): Boolean {
+    val resolvedPkg = runCatching { intent.resolveActivity(context.packageManager)?.packageName }.getOrNull()
+    if (resolvedPkg == null || isBrowserPackage(resolvedPkg)) return false
+    return runCatching {
+        context.startActivity(intent)
+        true
+    }.getOrDefault(false)
+}
+
 /**
  * Opens the target file in the user's Gallery, Video Player, Audio Player, or default viewer
- * via [FileProvider] with temporary read-only URI permission.
+ * via [FileProvider] with temporary read-only URI permission. Unknown MIME types always show
+ * the system chooser instead of routing silently to a default browser.
  */
 fun openPathInExternalApp(
     context: Context,
@@ -120,12 +151,9 @@ fun openPathInExternalApp(
             setDataAndType(uri, mime)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-    val launched =
-        runCatching {
-            context.startActivity(intent)
-            true
-        }.getOrDefault(false)
-    if (launched) return true
+    if (mime != "*/*" && tryLaunchNonBrowser(context, intent)) {
+        return true
+    }
 
     return runCatching {
         val chooser =
@@ -138,7 +166,8 @@ fun openPathInExternalApp(
 }
 
 /**
- * Opens the parent folder (or the directory itself) in the system Files app / OEM File Manager.
+ * Opens the parent folder (or the directory itself) in a real File Manager app,
+ * explicitly rejecting browser packages so HyperOS/MIUI browsers never hijack folder intents.
  */
 fun openPathInFileManager(
     context: Context,
@@ -148,7 +177,21 @@ fun openPathInFileManager(
     val folder = if (target.isDirectory) target else target.parentFile ?: target
     val folderPath = folder.absolutePath
 
-    // Attempt standard SAF external-storage documents URI first (works on Google Files, AOSP Files, etc.).
+    // 1. Prefer OEM folder intent (`resource/folder`) supported by Xiaomi File Manager and others.
+    val folderUri =
+        runCatching {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", folder)
+        }.getOrNull()
+    if (folderUri != null) {
+        val oemIntent =
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(folderUri, "resource/folder")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        if (tryLaunchNonBrowser(context, oemIntent)) return true
+    }
+
+    // 2. Fallback to standard SAF external-storage documents directory URI (Google Files / AOSP DocumentsUI).
     val primaryRoot =
         when {
             folderPath.startsWith("/storage/emulated/0") -> "/storage/emulated/0"
@@ -164,29 +207,17 @@ fun openPathInFileManager(
                 setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-        if (runCatching { context.startActivity(safIntent) }.isSuccess) return true
+        if (tryLaunchNonBrowser(context, safIntent)) return true
     }
 
-    // Fallback for OEM File Managers supporting `resource/folder`.
-    val folderUri =
-        runCatching {
-            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", folder)
-        }.getOrNull() ?: return false
-    val oemIntent =
-        Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(folderUri, "resource/folder")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-    if (runCatching { context.startActivity(oemIntent) }.isSuccess) return true
+    // 3. Explicit launch of a known installed File Manager app.
+    for (pkg in knownFileManagerPackages) {
+        val launchIntent = runCatching { context.packageManager.getLaunchIntentForPackage(pkg) }.getOrNull() ?: continue
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(launchIntent) }.isSuccess) return true
+    }
 
-    return runCatching {
-        val chooser =
-            Intent.createChooser(oemIntent, context.getString(R.string.action_open_file_manager)).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        context.startActivity(chooser)
-        true
-    }.getOrDefault(false)
+    return false
 }
 
 /**
