@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_brand_name">Super Android</string>
+  <string name="app_tagline">عناية حقيقية بجهاز أندرويد</string>
+
+  <!-- Modes -->
+  <string name="mode_smart_clean">التنظيف الذكي</string>
+  <string name="mode_apps">التطبيقات</string>
+  <string name="mode_storage_lens">التخزين</string>
+  <string name="mode_health">صحة النظام</string>
+  <string name="mode_settings">الإعدادات</string>
+
+  <!-- Privilege -->
+  <string name="privilege_standard">قياسي</string>
+  <string name="privilege_shizuku">Shizuku</string>
+  <string name="privilege_root">روت</string>
+
+  <!-- Common Actions -->
+  <string name="action_scan">فحص</string>
+  <string name="action_map">تحليل</string>
+  <string name="action_clean">تنظيف</string>
+  <string name="action_cancel">إلغاء</string>
+  <string name="action_cancel_scan">إلغاء الفحص</string>
+  <string name="action_confirm">تأكيد</string>
+  <string name="action_retry">إعادة المحاولة</string>
+  <string name="action_grant">منح الإذن</string>
+  <string name="action_restore">استعادة</string>
+  <string name="action_delete_now">حذف الآن</string>
+  <string name="action_empty_vault">إفراغ الخزنة</string>
+  <string name="action_open">فتح</string>
+  <string name="action_share">مشاركة</string>
+  <string name="action_whitelist">استثناء</string>
+  <string name="action_back">رجوع</string>
+  <string name="action_up">أعلى</string>
+  <string name="action_clear">مسح</string>
+  <string name="action_done">تم</string>
+
+  <!-- Badges & Safety -->
+  <string name="badge_safe">آمن</string>
+  <string name="badge_review">مراجعة</string>
+  <string name="badge_protected">محمي</string>
+  <string name="badge_critical_locked">حرج · مقفل</string>
+  <string name="badge_requires_shizuku">يتطلب Shizuku</string>
+  <string name="badge_restricted_android">مقيد من النظام</string>
+  <string name="warning_permanent_delete">الحذف النهائي مفعّل — تتجاوز الملفات سلة المحذوفات والخزنة ولا يمكن استعادتها.</string>
+
+  <!-- Scanner -->
+  <string name="scan_discovered_so_far">تم اكتشافه حتى الآن</string>
+  <string name="scan_preparing">جاري تجهيز الفحص الآمن…</string>
+
+  <!-- Smart Clean -->
+  <string name="sc_headline">كل ما يحتاجه هاتفك في فحص واحد</string>
+  <string name="sc_subtitle">فحص حقيقي، أمان يبدأ بالسلة، بدون أي مسرّعات وهمية.</string>
+  <string name="sc_pill_one_click">فحص بنقرة واحدة</string>
+  <string name="sc_pill_trash_first">خزنة أمان مؤقتة</string>
+  <string name="sc_pill_offline">أوفلاين 100%</string>
+  <string name="sc_metric_storage">التخزين</string>
+  <string name="sc_metric_memory">الذاكرة</string>
+  <string name="sc_metric_battery">البطارية</string>
+  <string name="sc_metric_free_suffix">متاح %1$s</string>
+  <string name="sc_metric_info_only">معلومات فقط</string>
+  <string name="sc_mode_trash_vault">خزنة الحجر (30 يومًا)</string>
+  <string name="sc_mode_direct_delete">حذف مباشر</string>
+  <string name="sc_stage_caches">الذاكرة المؤقتة للتطبيقات</string>
+  <string name="sc_stage_corpses">بقايا التطبيقات المحذوفة</string>
+  <string name="sc_stage_messenger">تطبيقات المحادثة والتواصل</string>
+  <string name="sc_stage_apks">ملفات APK والسجلات</string>
+  <string name="sc_stage_duplicates">المكررات والأرشيفات</string>
+  <string name="sc_quarantine_vault">خزنة الحجر الآمن</string>
+  <string name="sc_all_clean_title">الجهاز نظيف</string>
+  <string name="sc_all_clean_body">لم يتم العثور على مخلفات آمنة للحذف في المساحة المتاحة.</string>
+  <string name="sc_freed_summary">تم تحرير %1$s</string>
+  <string name="sc_selected_summary">محدد %1$d · %2$s</string>
+  <string name="sc_confirm_title">تأكيد التنظيف</string>
+  <string name="sc_confirm_subtitle">%1$d عنصر بإجمالي %2$s</string>
+  <string name="sc_partial_warning">فحص جزئي: هناك %1$d مسارًا مقيدًا من النظام.</string>
+  <string name="sc_near_duplicates_toggle">تضمين فحص الصور المتشابهة والضبابية</string>
+  <string name="sc_keep_one_warning">يجب إبقاء نسخة واحدة على الأقل غير محددة في كل مجموعة مكررات.</string>
+  <string name="sc_vault_empty">خزنة الحجر فارغة.</string>
+  <string name="sc_vault_days_left">متبقي %1$d يومًا</string>
+  <string name="sc_restore_conflict_title">الملف موجود بالفعل</string>
+  <string name="sc_restore_keep_both">الاحتفاظ بالاثنين (إعادة تسمية)</string>
+  <string name="sc_restore_skip">تخطي</string>
+  <string name="sc_cat_app_caches">الذاكرة المؤقتة</string>
+  <string name="sc_cat_logs_temp">السجلات والملفات المؤقتة</string>
+  <string name="sc_cat_thumbnails">الصور المصغّرة</string>
+  <string name="sc_cat_empty_dirs">المجلدات الفارغة</string>
+  <string name="sc_cat_corpses">بقايا التطبيقات</string>
+  <string name="sc_cat_messenger_cache">مؤقتات المحادثة</string>
+  <string name="sc_cat_messenger_media">وسائط المحادثة (اختياري)</string>
+  <string name="sc_cat_obsolete_apks">ملفات APK القديمة</string>
+  <string name="sc_cat_duplicates">الملفات المكررة تمامًا</string>
+  <string name="sc_cat_near_duplicates">الصور شبه المتكررة</string>
+  <string name="sc_cat_archives">الأرشيفات المفكوكة</string>
+  <string name="sc_cat_large_old">ملفات كبيرة منسية</string>
+  <string name="sc_permission_title">يلزم إذن الوصول للتخزين</string>
+  <string name="sc_permission_body">يفحص التطبيق محليًا داخل جهازك فقط ولا يتم رفع أي بيانات خارج الهاتف.</string>
+  <string name="sc_failure_inspector_title">تقرير العملية</string>
+  <string name="sc_outcome_counts">نجح: %1$d · تخطي: %2$d · فشل: %3$d</string>
+
+  <!-- Apps -->
+  <string name="apps_search_hint">ابحث عن تطبيق أو معرف حزمة</string>
+  <string name="apps_filter_all">الكل</string>
+  <string name="apps_filter_user">المستخدم</string>
+  <string name="apps_filter_system">النظام</string>
+  <string name="apps_filter_bloat">إضافات الشركة</string>
+  <string name="apps_filter_disabled">معطّلة</string>
+  <string name="apps_filter_sideloaded">خارج المتجر</string>
+  <string name="apps_filter_unused_30">غير مستخدم +30 يوم</string>
+  <string name="apps_filter_unused_90">غير مستخدم +90 يوم</string>
+  <string name="apps_sort_label">ترتيب</string>
+  <string name="apps_empty">لا توجد تطبيقات مطابقة.</string>
+  <string name="apps_action_inspect_files">فحص الملفات</string>
+  <string name="apps_action_backup_apk">نسخ APK احتياطي</string>
+  <string name="apps_action_clear_cache">مسح الكاش</string>
+  <string name="apps_action_freeze">تجميد</string>
+  <string name="apps_action_unfreeze">إلغاء التجميد</string>
+  <string name="apps_action_app_info">معلومات التطبيق</string>
+  <string name="apps_action_uninstall">إزالة</string>
+  <string name="apps_backup_first_checkbox">حفظ نسخة احتياطية من APK أولًا</string>
+  <string name="apps_confirm_uninstall_title">إزالة %1$s؟</string>
+  <string name="apps_confirm_uninstall_subtitle">سيتم حذف التطبيق وبياناته الخاصة من الجهاز.</string>
+  <string name="apps_confirm_leftovers_title">تنظيف بقايا %1$s؟</string>
+  <string name="apps_confirm_leftovers_subtitle">محدد %1$d · %2$s (تأكيد منفصل)</string>
+  <string name="apps_uninstall_canceled">تم إلغاء الإزالة — تم تخطي فحص البقايا.</string>
+  <string name="apps_debloat_restore_center">مركز الاستعادة</string>
+  <string name="apps_debloat_tier_recommended">موصى به</string>
+  <string name="apps_debloat_tier_advanced">متقدم</string>
+  <string name="apps_debloat_tier_expert">خبير</string>
+  <string name="apps_debloat_export_profile">تصدير القائمة</string>
+  <string name="apps_batch_mode">متعدد</string>
+  <string name="apps_batch_progress">جاري تنفيذ %1$d من %2$d…</string>
+  <string name="apps_storage_apk">الحزمة</string>
+  <string name="apps_storage_data">البيانات</string>
+  <string name="apps_storage_cache">الكاش</string>
+  <string name="apps_storage_external">خارجي</string>
+  <string name="apps_action_copy_pkg">نسخ معرف الحزمة</string>
+  <string name="apps_copied_pkg">تم نسخ معرف الحزمة</string>
+  <string name="apps_inspect_files_title">الملفات والمجلدات المكتشفة</string>
+  <string name="apps_selected_count">محدد %1$d</string>
+  <string name="apps_no_files_found">لم يتم العثور على ملفات خارجية متاحة.</string>
+  <string name="storage_files_count">%1$d ملف</string>
+  <string name="storage_vol_free_of">متاح %1$s / %2$s</string>
+  <string name="health_cycles_label">%1$d دورة شحن</string>
+  <string name="health_patch_label">تحديث أمني %1$s</string>
+  <string name="sc_scan_error_fallback">خطأ أثناء الفحص</string>
+
+  <!-- Storage Lens -->
+  <string name="storage_headline">استكشف كل بايت بصدق</string>
+  <string name="storage_subtitle">مسح متوازٍ آمن ضد الروابط الرمزية.</string>
+  <string name="storage_stage_layout">هيكل وحدة التخزين</string>
+  <string name="storage_stage_folders">المجلدات الرئيسية</string>
+  <string name="storage_stage_sizing">حساب الأحجام بالتوازي</string>
+  <string name="storage_stage_ranking">ترتيب الملفات</string>
+  <string name="storage_tab_map">الخريطة</string>
+  <string name="storage_tab_folders">المجلدات</string>
+  <string name="storage_tab_large">الأكبر حجمًا</string>
+  <string name="storage_tab_types">الأنواع</string>
+  <string name="storage_tab_untouched">غير ملموس</string>
+  <string name="storage_hw_label">السعة الكلية: %1$s</string>
+  <string name="storage_user_label">مساحة المستخدم: %1$s</string>
+  <string name="storage_system_reserved">النظام والمحجوز: %1$s</string>
+  <string name="storage_volume_unplugged">تم فصل وحدة التخزين — تم إيقاف الفحص بأمان.</string>
+  <string name="storage_empty_folder">لا توجد عناصر متاحة داخل هذا المجلد.</string>
+  <string name="storage_sunburst_label">حلقي</string>
+  <string name="storage_bubble_label">فقاعات</string>
+
+  <!-- Health -->
+  <string name="health_title">صحة النظام والإصلاح</string>
+  <string name="health_subtitle">تشخيص حقيقي وإصلاحات رسمية دون أوهام.</string>
+  <string name="health_sec_integrity">سلامة الحزم وبيئة التشغيل</string>
+  <string name="health_sec_storage">التخزين ومفهرس الوسائط</string>
+  <string name="health_sec_battery">البطارية والحرارة</string>
+  <string name="health_sec_privacy">الخصوصية والأذونات الخاصة</string>
+  <string name="health_sec_art">تحسين ART / DexOpt</string>
+  <string name="health_sec_shortcuts">اختصارات النظام الرسمية</string>
+  <string name="health_action_reindex">إعادة فهرسة الوسائط</string>
+  <string name="health_action_fstrim">تشغيل fstrim</string>
+  <string name="health_action_optimize_art">تحسين ملفات التشغيل</string>
+  <string name="health_art_notice">يعيد تشغيل مترجم أندرويد الرسمي — قد يسخن الهاتف مؤقتًا. يُفضل التشغيل أثناء الشحن.</string>
+  <string name="health_shortcut_update">تحديث النظام</string>
+  <string name="health_shortcut_network">إعادة ضبط الشبكة</string>
+  <string name="health_shortcut_storage">مدير التخزين</string>
+  <string name="health_shortcut_dns">DNS الخاص</string>
+  <string name="health_shortcut_security">الأمان</string>
+  <string name="health_shortcut_battery">استهلاك البطارية</string>
+  <string name="health_refresh">تحديث التشخيص</string>
+
+  <!-- Settings -->
+  <string name="settings_title">الإعدادات</string>
+  <string name="settings_sec_appearance">المظهر والزجاج السائل</string>
+  <string name="settings_theme">السمة</string>
+  <string name="settings_glass_tier">جودة الزجاج السائل</string>
+  <string name="settings_material_you">تناغم Material You</string>
+  <string name="settings_high_contrast">وضع التباين العالي</string>
+  <string name="settings_sec_safety">الأمان والحذف</string>
+  <string name="settings_delete_mode">نمط الحذف</string>
+  <string name="settings_whitelist">قائمة الاستثناءات</string>
+  <string name="settings_large_threshold">حد الملفات الكبيرة</string>
+  <string name="settings_old_threshold">حد عمر الملفات</string>
+  <string name="settings_sec_privilege">مركز الصلاحيات</string>
+  <string name="settings_shizuku_status">حالة Shizuku</string>
+  <string name="settings_shizuku_guide">يتوفر دليل الاقتران عبر التصحيح اللاسلكي لأندرويد 11+ داخل تطبيق Shizuku.</string>
+  <string name="settings_root_opt_in">تفعيل صلاحية الروت (اختياري)</string>
+  <string name="settings_root_warning">لا يتم طلبه تلقائيًا ويفرض نفس قائمة الحظر الصارمة.</string>
+  <string name="settings_accessibility_helper">مساعد مسح الكاش (اختياري)</string>
+  <string name="settings_accessibility_disclosure">ينقر فقط على زر مسح الكاش في صفحة معلومات التطبيق عند تشغيله يدويًا. لا يقرأ الرسائل أو كلمات المرور.</string>
+  <string name="settings_sec_general">عام</string>
+  <string name="settings_language">اللغة</string>
+  <string name="settings_haptics">الاهتزاز اللمسي</string>
+  <string name="settings_reminder">تذكير دوري للمساحة</string>
+  <string name="settings_about">حول Super Android</string>
+  <string name="settings_about_body">يعمل أوفلاين 100%، بدون إعلانات أو تتبع، ومع أمان يبدأ بالخزنة المؤقتة.</string>
+  <string name="settings_lang_system">لغة النظام</string>
+  <string name="settings_lang_en">English</string>
+  <string name="settings_lang_ar">العربية</string>
+
+  <plurals name="items_count">
+    <item quantity="zero">لا عناصر</item>
+    <item quantity="one">عنصر واحد</item>
+    <item quantity="two">عنصران</item>
+    <item quantity="few">%d عناصر</item>
+    <item quantity="many">%d عنصرًا</item>
+    <item quantity="other">%d عنصر</item>
+  </plurals>
+</resources>

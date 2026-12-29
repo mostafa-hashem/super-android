@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_brand_name">Super Android</string>
+  <string name="app_tagline">Care for your Android</string>
+
+  <!-- Modes -->
+  <string name="mode_smart_clean">Smart Clean</string>
+  <string name="mode_apps">Apps</string>
+  <string name="mode_storage_lens">Storage</string>
+  <string name="mode_health">Health</string>
+  <string name="mode_settings">Settings</string>
+
+  <!-- Privilege -->
+  <string name="privilege_standard">Standard</string>
+  <string name="privilege_shizuku">Shizuku</string>
+  <string name="privilege_root">Root</string>
+
+  <!-- Common Actions -->
+  <string name="action_scan">Scan</string>
+  <string name="action_map">Map</string>
+  <string name="action_clean">Clean</string>
+  <string name="action_cancel">Cancel</string>
+  <string name="action_cancel_scan">Cancel scan</string>
+  <string name="action_confirm">Confirm</string>
+  <string name="action_retry">Retry</string>
+  <string name="action_grant">Grant Access</string>
+  <string name="action_restore">Restore</string>
+  <string name="action_delete_now">Delete Now</string>
+  <string name="action_empty_vault">Empty Vault</string>
+  <string name="action_open">Open</string>
+  <string name="action_share">Share</string>
+  <string name="action_whitelist">Exclude</string>
+  <string name="action_back">Back</string>
+  <string name="action_up">Up</string>
+  <string name="action_clear">Clear</string>
+  <string name="action_done">Done</string>
+
+  <!-- Badges & Safety -->
+  <string name="badge_safe">Safe</string>
+  <string name="badge_review">Review</string>
+  <string name="badge_protected">Protected</string>
+  <string name="badge_critical_locked">Critical · Locked</string>
+  <string name="badge_requires_shizuku">Requires Shizuku</string>
+  <string name="badge_restricted_android">Restricted by Android</string>
+  <string name="warning_permanent_delete">Permanent delete enabled — files bypass Trash &amp; Quarantine and cannot be recovered.</string>
+
+  <!-- Scanner -->
+  <string name="scan_discovered_so_far">Discovered so far</string>
+  <string name="scan_preparing">Preparing safe scan…</string>
+
+  <!-- Smart Clean -->
+  <string name="sc_headline">Everything your phone needs, in one scan</string>
+  <string name="sc_subtitle">Honest traversal, trash-first safety, zero fake boosters.</string>
+  <string name="sc_pill_one_click">One-click scan</string>
+  <string name="sc_pill_trash_first">Trash-first safety</string>
+  <string name="sc_pill_offline">100% offline</string>
+  <string name="sc_metric_storage">Storage</string>
+  <string name="sc_metric_memory">Memory</string>
+  <string name="sc_metric_battery">Battery</string>
+  <string name="sc_metric_free_suffix">%1$s free</string>
+  <string name="sc_metric_info_only">Info only</string>
+  <string name="sc_mode_trash_vault">Trash Vault (30d)</string>
+  <string name="sc_mode_direct_delete">Direct delete</string>
+  <string name="sc_stage_caches">System &amp; App Caches</string>
+  <string name="sc_stage_corpses">Orphaned Corpses</string>
+  <string name="sc_stage_messenger">Social &amp; Messenger</string>
+  <string name="sc_stage_apks">APKs &amp; Logs</string>
+  <string name="sc_stage_duplicates">Duplicates &amp; Archives</string>
+  <string name="sc_quarantine_vault">Quarantine Vault</string>
+  <string name="sc_all_clean_title">All Clean</string>
+  <string name="sc_all_clean_body">No safe junk or leftover files were found on accessible storage.</string>
+  <string name="sc_freed_summary">Freed %1$s</string>
+  <string name="sc_selected_summary">%1$d selected · %2$s</string>
+  <string name="sc_confirm_title">Confirm cleanup</string>
+  <string name="sc_confirm_subtitle">%1$d items totaling %2$s</string>
+  <string name="sc_partial_warning">Partial scan: %1$d paths were restricted by Android.</string>
+  <string name="sc_near_duplicates_toggle">Include near-duplicate &amp; blurry photo check</string>
+  <string name="sc_keep_one_warning">At least one copy must stay unselected in every duplicate group.</string>
+  <string name="sc_vault_empty">Quarantine Vault is empty.</string>
+  <string name="sc_vault_days_left">%1$d days left</string>
+  <string name="sc_restore_conflict_title">File already exists</string>
+  <string name="sc_restore_keep_both">Keep both (rename)</string>
+  <string name="sc_restore_skip">Skip</string>
+  <string name="sc_cat_app_caches">App Caches</string>
+  <string name="sc_cat_logs_temp">Logs &amp; Temp Files</string>
+  <string name="sc_cat_thumbnails">Thumbnails</string>
+  <string name="sc_cat_empty_dirs">Empty Folders</string>
+  <string name="sc_cat_corpses">Orphaned Corpses</string>
+  <string name="sc_cat_messenger_cache">Messenger Caches</string>
+  <string name="sc_cat_messenger_media">Messenger Media (Opt-in)</string>
+  <string name="sc_cat_obsolete_apks">Obsolete APKs</string>
+  <string name="sc_cat_duplicates">Exact Duplicates</string>
+  <string name="sc_cat_near_duplicates">Near-Duplicate Photos</string>
+  <string name="sc_cat_archives">Extracted Archives</string>
+  <string name="sc_cat_large_old">Large Forgotten Files</string>
+  <string name="sc_permission_title">Storage Access Needed</string>
+  <string name="sc_permission_body">Super Android scans locally on your device to measure caches, duplicates, and leftovers. Nothing is ever uploaded.</string>
+  <string name="sc_failure_inspector_title">Operation Report</string>
+  <string name="sc_outcome_counts">Succeeded: %1$d · Skipped: %2$d · Failed: %3$d</string>
+
+  <!-- Apps -->
+  <string name="apps_search_hint">Search apps or package IDs</string>
+  <string name="apps_filter_all">All</string>
+  <string name="apps_filter_user">User</string>
+  <string name="apps_filter_system">System</string>
+  <string name="apps_filter_bloat">Bloatware</string>
+  <string name="apps_filter_disabled">Disabled</string>
+  <string name="apps_filter_sideloaded">Sideloaded</string>
+  <string name="apps_filter_unused_30">Unused 30d+</string>
+  <string name="apps_filter_unused_90">Unused 90d+</string>
+  <string name="apps_sort_label">Sort</string>
+  <string name="apps_empty">No apps match this filter.</string>
+  <string name="apps_action_inspect_files">Inspect Files</string>
+  <string name="apps_action_backup_apk">Backup APK</string>
+  <string name="apps_action_clear_cache">Clear Cache</string>
+  <string name="apps_action_freeze">Freeze</string>
+  <string name="apps_action_unfreeze">Unfreeze</string>
+  <string name="apps_action_app_info">App Info</string>
+  <string name="apps_action_uninstall">Uninstall</string>
+  <string name="apps_backup_first_checkbox">Save APK backup first</string>
+  <string name="apps_confirm_uninstall_title">Uninstall %1$s?</string>
+  <string name="apps_confirm_uninstall_subtitle">Removes app and its private data from this device.</string>
+  <string name="apps_confirm_leftovers_title">Clean leftover files for %1$s?</string>
+  <string name="apps_confirm_leftovers_subtitle">%1$d selected · %2$s (separate confirmation)</string>
+  <string name="apps_uninstall_canceled">Uninstall was canceled — leftover scan skipped.</string>
+  <string name="apps_debloat_restore_center">Restore Center</string>
+  <string name="apps_debloat_tier_recommended">Recommended</string>
+  <string name="apps_debloat_tier_advanced">Advanced</string>
+  <string name="apps_debloat_tier_expert">Expert</string>
+  <string name="apps_debloat_export_profile">Export Profile</string>
+  <string name="apps_batch_mode">Batch</string>
+  <string name="apps_batch_progress">Processing %1$d of %2$d…</string>
+  <string name="apps_storage_apk">APK / Splits</string>
+  <string name="apps_storage_data">App Data</string>
+  <string name="apps_storage_cache">Cache</string>
+  <string name="apps_storage_external">External</string>
+  <string name="apps_action_copy_pkg">Copy package ID</string>
+  <string name="apps_copied_pkg">Copied package ID</string>
+  <string name="apps_inspect_files_title">Detected Files &amp; Folders</string>
+  <string name="apps_selected_count">%1$d selected</string>
+  <string name="apps_no_files_found">No accessible external files detected.</string>
+  <string name="storage_files_count">%1$d files</string>
+  <string name="storage_vol_free_of">%1$s free / %2$s</string>
+  <string name="health_cycles_label">%1$d cycles</string>
+  <string name="health_patch_label">Patch %1$s</string>
+  <string name="sc_scan_error_fallback">Scan error</string>
+
+  <!-- Storage Lens -->
+  <string name="storage_headline">Explore every byte honestly</string>
+  <string name="storage_subtitle">Parallel symlink-safe traversal across volumes.</string>
+  <string name="storage_stage_layout">Volume Layout</string>
+  <string name="storage_stage_folders">Top Folders</string>
+  <string name="storage_stage_sizing">Parallel Sizing</string>
+  <string name="storage_stage_ranking">Ranking Files</string>
+  <string name="storage_tab_map">Visual Map</string>
+  <string name="storage_tab_folders">Folders</string>
+  <string name="storage_tab_large">Large Files</string>
+  <string name="storage_tab_types">File Types</string>
+  <string name="storage_tab_untouched">Untouched</string>
+  <string name="storage_hw_label">Hardware: %1$s</string>
+  <string name="storage_user_label">User space: %1$s</string>
+  <string name="storage_system_reserved">System / Reserved: %1$s</string>
+  <string name="storage_volume_unplugged">Storage volume was ejected — scan stopped safely.</string>
+  <string name="storage_empty_folder">No accessible items inside this folder.</string>
+  <string name="storage_sunburst_label">Sunburst</string>
+  <string name="storage_bubble_label">Bubbles</string>
+
+  <!-- Health -->
+  <string name="health_title">System Health &amp; Repair</string>
+  <string name="health_subtitle">Real diagnostics, official fixes, zero placebo tweaks.</string>
+  <string name="health_sec_integrity">Package &amp; Runtime Integrity</string>
+  <string name="health_sec_storage">Storage &amp; MediaStore</string>
+  <string name="health_sec_battery">Battery &amp; Thermal</string>
+  <string name="health_sec_privacy">Privacy &amp; Special Access</string>
+  <string name="health_sec_art">ART / DexOpt Optimizer</string>
+  <string name="health_sec_shortcuts">Official System Shortcuts</string>
+  <string name="health_action_reindex">Re-index Media</string>
+  <string name="health_action_fstrim">Run fstrim</string>
+  <string name="health_action_optimize_art">Optimize Profiles</string>
+  <string name="health_art_notice">Re-runs Android\'s own ahead-of-time profile compiler — may temporarily warm the phone. Best run while charging.</string>
+  <string name="health_shortcut_update">System Update</string>
+  <string name="health_shortcut_network">Network Reset</string>
+  <string name="health_shortcut_storage">Storage Manager</string>
+  <string name="health_shortcut_dns">Private DNS</string>
+  <string name="health_shortcut_security">Security</string>
+  <string name="health_shortcut_battery">Battery Usage</string>
+  <string name="health_refresh">Refresh Diagnostics</string>
+
+  <!-- Settings -->
+  <string name="settings_title">Settings</string>
+  <string name="settings_sec_appearance">Appearance &amp; Liquid Glass</string>
+  <string name="settings_theme">Theme</string>
+  <string name="settings_glass_tier">Liquid Glass Tier</string>
+  <string name="settings_material_you">Material You Harmony</string>
+  <string name="settings_high_contrast">High-Contrast Mode</string>
+  <string name="settings_sec_safety">Safety &amp; Deletion</string>
+  <string name="settings_delete_mode">Delete Mode</string>
+  <string name="settings_whitelist">Whitelist / Exclusions</string>
+  <string name="settings_large_threshold">Large File Threshold</string>
+  <string name="settings_old_threshold">Old File Age Threshold</string>
+  <string name="settings_sec_privilege">Privilege Hub</string>
+  <string name="settings_shizuku_status">Shizuku Status</string>
+  <string name="settings_shizuku_guide">Android 11+ Wireless Debugging pairing guide available inside Shizuku app.</string>
+  <string name="settings_root_opt_in">Enable Root Backend (Optional)</string>
+  <string name="settings_root_warning">Never requested automatically. Enforces the identical path &amp; package denylist.</string>
+  <string name="settings_accessibility_helper">Accessibility Cache Helper (Optional)</string>
+  <string name="settings_accessibility_disclosure">Only taps \"Clear cache\" on Android App Info screens when triggered by you. Never reads messages or passwords.</string>
+  <string name="settings_sec_general">General</string>
+  <string name="settings_language">Language</string>
+  <string name="settings_haptics">Tactile Haptics</string>
+  <string name="settings_reminder">Periodic Storage Reminder</string>
+  <string name="settings_about">About Super Android</string>
+  <string name="settings_about_body">100% offline-first, zero ads, zero telemetry, trash-first safety.</string>
+  <string name="settings_lang_system">System Default</string>
+  <string name="settings_lang_en">English</string>
+  <string name="settings_lang_ar">العربية</string>
+
+  <plurals name="items_count">
+    <item quantity="one">%d item</item>
+    <item quantity="other">%d items</item>
+  </plurals>
+</resources>
