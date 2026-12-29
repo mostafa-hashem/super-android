@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
@@ -187,6 +190,61 @@ fun SettingsScreen(
                 ToggleRow(stringResource(R.string.settings_reminder), prefs.periodicReminderEnabled, viewModel::setReminder)
                 Text(stringResource(R.string.settings_about), style = SuperTextStyles.BodyMedium, color = colors.inkPrimary)
                 Text(stringResource(R.string.settings_about_body), style = SuperTextStyles.Micro, color = colors.inkMuted)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    LiquidGlassSurface(
+                        modifier = Modifier.weight(1f),
+                        elevation = GlassElevation.Pill,
+                        isDarkTheme = colors.isDark,
+                        onClick = { viewModel.openExternalUrl("https://github.com/mostafa-hashem/super-android") },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Code,
+                                contentDescription = null,
+                                tint = colors.inkPrimary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_link_github),
+                                style = SuperTextStyles.Micro.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.inkPrimary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    LiquidGlassSurface(
+                        modifier = Modifier.weight(1f),
+                        elevation = GlassElevation.Pill,
+                        isDarkTheme = colors.isDark,
+                        onClick = { viewModel.openExternalUrl("https://mostafa-hashem-portfolio.pages.dev/") },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Language,
+                                contentDescription = null,
+                                tint = colors.inkPrimary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_link_portfolio),
+                                style = SuperTextStyles.Micro.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.inkPrimary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

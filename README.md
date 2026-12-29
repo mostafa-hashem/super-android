@@ -246,6 +246,12 @@ Contributions are welcome! Please follow these guidelines:
 
 ---
 
+## Author
+
+Built by **Mostafa Hashem** — [GitHub Repository](https://github.com/mostafa-hashem/super-android) · [Portfolio](https://mostafa-hashem-portfolio.pages.dev/)
+
+---
+
 ## License
 
 This project is open source. Add your preferred `LICENSE` file (e.g., `GPL-3.0-or-later` or `Apache-2.0`) to the repository root before publishing your first release.

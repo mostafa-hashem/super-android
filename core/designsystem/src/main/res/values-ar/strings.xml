@@ -219,6 +219,8 @@
   <string name="settings_reminder">تذكير دوري للمساحة</string>
   <string name="settings_about">حول Super Android</string>
   <string name="settings_about_body">يعمل أوفلاين 100%، بدون إعلانات أو تتبع، ومع أمان يبدأ بالخزنة المؤقتة.</string>
+  <string name="settings_link_github">مستودع GitHub</string>
+  <string name="settings_link_portfolio">معرض الأعمال</string>
   <string name="settings_lang_system">لغة النظام</string>
   <string name="settings_lang_en">English</string>
   <string name="settings_lang_ar">العربية</string>

@@ -219,6 +219,8 @@
   <string name="settings_reminder">Periodic Storage Reminder</string>
   <string name="settings_about">About Super Android</string>
   <string name="settings_about_body">100% offline-first, zero ads, zero telemetry, trash-first safety.</string>
+  <string name="settings_link_github">GitHub Repo</string>
+  <string name="settings_link_portfolio">Portfolio</string>
   <string name="settings_lang_system">System Default</string>
   <string name="settings_lang_en">English</string>
   <string name="settings_lang_ar">العربية</string>
