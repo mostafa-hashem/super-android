@@ -1,0 +1,9 @@
+HSPLcom/superandroid/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/superandroid/app/SuperApplication;->onCreate()V
+Lcom/superandroid/core/liquidglass/**
+Lcom/superandroid/core/designsystem/**
+Lcom/superandroid/feature/smartclean/**
+Lcom/superandroid/feature/apps/**
+Lcom/superandroid/feature/storage/**
+Lcom/superandroid/feature/health/**
+Lcom/superandroid/feature/settings/**

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Super Android</string>
+  <string name="service_channel_name">الفحوصات والتنظيف النشط</string>
+  <string name="service_running_title">يعمل Super Android الآن</string>
+  <string name="service_cancel_action">إلغاء</string>
+  <string name="accessibility_service_desc">مساعد اختياري ينقر فقط على زر مسح الكاش في صفحة معلومات التطبيق عند تشغيله يدويًا. لا يقرأ الرسائل أو كلمات المرور.</string>
+</resources>

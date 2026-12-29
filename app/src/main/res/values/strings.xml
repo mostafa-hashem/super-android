@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Super Android</string>
+  <string name="service_channel_name">Active Scans &amp; Cleanup</string>
+  <string name="service_running_title">Super Android is working</string>
+  <string name="service_cancel_action">Cancel</string>
+  <string name="accessibility_service_desc">Optional helper that only taps Clear cache on Android App Info screens when explicitly triggered by you. Never reads messages or passwords.</string>
+</resources>
