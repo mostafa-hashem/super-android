@@ -34,6 +34,14 @@
   <string name="action_up">أعلى</string>
   <string name="action_clear">مسح</string>
   <string name="action_done">تم</string>
+  <string name="action_preview">معاينة</string>
+  <string name="action_open_gallery">فتح في المعرض</string>
+  <string name="action_open_viewer">فتح الملف</string>
+  <string name="action_open_file_manager">مدير الملفات</string>
+  <string name="action_keep_file">الاحتفاظ بالملف</string>
+  <string name="action_select_clean">تحديد للحذف</string>
+  <string name="action_move_to_trash">نقل للخزنة</string>
+  <string name="preview_unavailable">لا يوجد تطبيق متاح لفتح هذا الملف.</string>
 
   <!-- Badges & Safety -->
   <string name="badge_safe">آمن</string>

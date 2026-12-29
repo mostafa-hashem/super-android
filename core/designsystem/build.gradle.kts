@@ -42,6 +42,7 @@ dependencies {
     api(libs.compose.animation)
     api(libs.compose.material3)
     api(libs.compose.material.icons.extended)
+    api(libs.coil.compose)
     api(libs.kotlinx.collections.immutable)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)

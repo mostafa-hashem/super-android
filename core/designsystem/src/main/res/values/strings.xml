@@ -34,6 +34,14 @@
   <string name="action_up">Up</string>
   <string name="action_clear">Clear</string>
   <string name="action_done">Done</string>
+  <string name="action_preview">Preview</string>
+  <string name="action_open_gallery">Open in Gallery</string>
+  <string name="action_open_viewer">Open File</string>
+  <string name="action_open_file_manager">File Manager</string>
+  <string name="action_keep_file">Keep</string>
+  <string name="action_select_clean">Select to Clean</string>
+  <string name="action_move_to_trash">Move to Trash</string>
+  <string name="preview_unavailable">No app found to open this file.</string>
 
   <!-- Badges & Safety -->
   <string name="badge_safe">Safe</string>

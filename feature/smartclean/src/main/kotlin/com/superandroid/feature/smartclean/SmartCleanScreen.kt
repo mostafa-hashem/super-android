@@ -35,10 +35,12 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.RestoreFromTrash
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,6 +66,8 @@ import com.superandroid.core.designsystem.R
 import com.superandroid.core.designsystem.components.GlowingCircularCta
 import com.superandroid.core.designsystem.components.InlineCoralConfirmationBar
 import com.superandroid.core.designsystem.components.LtrIsolatedText
+import com.superandroid.core.designsystem.components.MediaPreviewDialog
+import com.superandroid.core.designsystem.components.MediaThumbnail
 import com.superandroid.core.designsystem.components.OrbitalDualRingScanner
 import com.superandroid.core.designsystem.components.SafetyBadge
 import com.superandroid.core.designsystem.components.TelemetryGlassRing
@@ -73,6 +78,7 @@ import com.superandroid.core.domain.model.ByteFormatter
 import com.superandroid.core.domain.model.CleanCandidate
 import com.superandroid.core.domain.model.CleanCategory
 import com.superandroid.core.domain.model.DeleteMode
+import com.superandroid.core.domain.model.QuarantineItem
 import com.superandroid.core.domain.model.RestoreConflictPolicy
 import com.superandroid.core.domain.model.SafetyTag
 import com.superandroid.core.domain.model.SuperMode
@@ -81,6 +87,7 @@ import com.superandroid.core.liquidglass.LiquidGlassOrbSurface
 import com.superandroid.core.liquidglass.LiquidGlassSurface
 import com.superandroid.core.liquidglass.PurgeWaveOverlay
 import kotlinx.coroutines.delay
+import java.io.File
 
 @Composable
 fun SmartCleanScreen(
@@ -94,6 +101,8 @@ fun SmartCleanScreen(
     val (accentA, accentB) = colors.accentPair(SuperMode.SMART_CLEAN)
 
     var waveProgress by remember { mutableFloatStateOf(0f) }
+    var previewCandidate by remember { mutableStateOf<CleanCandidate?>(null) }
+    var previewVaultItem by remember { mutableStateOf<QuarantineItem?>(null) }
     LaunchedEffect(state.purgeWaveTrigger) {
         if (state.purgeWaveTrigger > 0) {
             waveProgress = 0.01f
@@ -171,6 +180,7 @@ fun SmartCleanScreen(
                         contentPadding = contentPadding,
                         onToggleCategory = viewModel::toggleCategoryExpanded,
                         onToggleCandidate = viewModel::toggleCandidate,
+                        onPreviewCandidate = { previewCandidate = it },
                         onRequestClean = viewModel::requestCleanConfirmation,
                         onRescan = viewModel::startScan,
                     )
@@ -270,10 +280,46 @@ fun SmartCleanScreen(
     if (state.showVaultSheet) {
         QuarantineVaultDialog(
             items = state.vaultItems,
+            onPreview = { previewVaultItem = it },
             onRestore = { viewModel.restoreVaultItem(it) },
             onDeleteNow = viewModel::deleteVaultItemNow,
             onEmptyVault = viewModel::emptyVault,
             onDismiss = { viewModel.toggleVaultSheet(false) },
+        )
+    }
+
+    previewCandidate?.let { cand ->
+        val isDir = cand.category == CleanCategory.EMPTY_FOLDERS || cand.category == CleanCategory.ORPHAN_CORPSES
+        val actionLabel =
+            stringResource(if (cand.isSelected) R.string.action_keep_file else R.string.action_select_clean)
+        MediaPreviewDialog(
+            path = cand.path,
+            displayName = cand.displayName,
+            sizeBytes = cand.sizeBytes,
+            isDirectory = isDir,
+            primaryActionLabel = actionLabel,
+            primaryActionIsDanger = !cand.isSelected,
+            onPrimaryAction = {
+                viewModel.toggleCandidate(cand.id)
+                previewCandidate = null
+            },
+            onDismiss = { previewCandidate = null },
+        )
+    }
+
+    previewVaultItem?.let { vaultItem ->
+        MediaPreviewDialog(
+            path = vaultItem.vaultPath,
+            displayName = vaultItem.displayName,
+            sizeBytes = vaultItem.sizeBytes,
+            isDirectory = File(vaultItem.vaultPath).isDirectory,
+            primaryActionLabel = stringResource(R.string.action_restore),
+            primaryActionIsDanger = false,
+            onPrimaryAction = {
+                viewModel.restoreVaultItem(vaultItem)
+                previewVaultItem = null
+            },
+            onDismiss = { previewVaultItem = null },
         )
     }
 
@@ -518,6 +564,7 @@ private fun ResultsWorkspace(
     contentPadding: PaddingValues,
     onToggleCategory: (CleanCategory) -> Unit,
     onToggleCandidate: (String) -> Unit,
+    onPreviewCandidate: (CleanCandidate) -> Unit,
     onRequestClean: () -> Unit,
     onRescan: () -> Unit,
 ) {
@@ -625,7 +672,11 @@ private fun ResultsWorkspace(
                         if (isExpanded) {
                             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                                 list.take(50).forEach { candidate ->
-                                    CandidateRow(candidate = candidate, onToggle = { onToggleCandidate(candidate.id) })
+                                    CandidateRow(
+                                        candidate = candidate,
+                                        onToggle = { onToggleCandidate(candidate.id) },
+                                        onPreview = { onPreviewCandidate(candidate) },
+                                    )
                                 }
                             }
                         }
@@ -689,8 +740,11 @@ private fun ResultsWorkspace(
 private fun CandidateRow(
     candidate: CleanCandidate,
     onToggle: () -> Unit,
+    onPreview: () -> Unit,
 ) {
     val colors = LocalSuperColors.current
+    val canPreview = candidate.category != CleanCategory.APP_CACHES
+    val isDir = candidate.category == CleanCategory.EMPTY_FOLDERS || candidate.category == CleanCategory.ORPHAN_CORPSES
     Row(
         modifier =
             Modifier
@@ -701,6 +755,15 @@ private fun CandidateRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = candidate.isSelected, onCheckedChange = { onToggle() })
+        if (canPreview) {
+            MediaThumbnail(
+                path = candidate.path,
+                isDirectory = isDir,
+                size = 40.dp,
+                modifier = Modifier.clickable(onClick = onPreview),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = candidate.displayName,
@@ -716,12 +779,25 @@ private fun CandidateRow(
                 maxLines = 1,
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
         LtrIsolatedText(
             text = ByteFormatter.format(candidate.sizeBytes),
             style = SuperTextStyles.Micro.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = SuperTextStyles.TabularFeature),
             color = colors.inkMuted,
         )
+        if (canPreview) {
+            IconButton(
+                onClick = onPreview,
+                modifier = Modifier.size(34.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Visibility,
+                    contentDescription = stringResource(R.string.action_preview),
+                    tint = colors.inkMuted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
     }
 }
 
@@ -797,9 +873,10 @@ private fun CompletedSummary(
 
 @Composable
 private fun QuarantineVaultDialog(
-    items: List<com.superandroid.core.domain.model.QuarantineItem>,
-    onRestore: (com.superandroid.core.domain.model.QuarantineItem) -> Unit,
-    onDeleteNow: (com.superandroid.core.domain.model.QuarantineItem) -> Unit,
+    items: List<QuarantineItem>,
+    onPreview: (QuarantineItem) -> Unit,
+    onRestore: (QuarantineItem) -> Unit,
+    onDeleteNow: (QuarantineItem) -> Unit,
     onEmptyVault: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -814,9 +891,20 @@ private fun QuarantineVaultDialog(
                 LazyColumn(modifier = Modifier.height(280.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(items, key = { it.id }) { item ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { onPreview(item) }
+                                    .padding(vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            MediaThumbnail(
+                                path = item.vaultPath,
+                                isDirectory = File(item.vaultPath).isDirectory,
+                                size = 38.dp,
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(item.displayName, style = SuperTextStyles.BodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(

@@ -26,16 +26,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +61,8 @@ import com.superandroid.core.designsystem.R
 import com.superandroid.core.designsystem.components.GlowingCircularCta
 import com.superandroid.core.designsystem.components.InlineCoralConfirmationBar
 import com.superandroid.core.designsystem.components.LtrIsolatedText
+import com.superandroid.core.designsystem.components.MediaPreviewDialog
+import com.superandroid.core.designsystem.components.MediaThumbnail
 import com.superandroid.core.designsystem.components.OrbitalDualRingScanner
 import com.superandroid.core.designsystem.components.SafetyBadge
 import com.superandroid.core.designsystem.haptics.LocalHapticEngine
@@ -94,6 +99,7 @@ fun StorageLensScreen(
     val haptics = LocalHapticEngine.current
     val context = LocalContext.current
     val (accentA, accentB) = colors.accentPair(SuperMode.STORAGE_LENS)
+    var previewNode by remember { mutableStateOf<StorageNode?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (state.phase) {
@@ -347,7 +353,14 @@ fun StorageLensScreen(
                                 StorageNodeRow(
                                     node = node,
                                     accentColor = accentA,
-                                    onTap = { if (node.isDirectory) viewModel.drillDown(node) },
+                                    onTap = {
+                                        if (node.isDirectory) {
+                                            viewModel.drillDown(node)
+                                        } else {
+                                            previewNode = node
+                                        }
+                                    },
+                                    onPreview = { previewNode = node },
                                     onWhitelist = { viewModel.addToWhitelist(node) },
                                     onTrash = { viewModel.requestMoveToTrash(node) },
                                 )
@@ -376,6 +389,28 @@ fun StorageLensScreen(
                 )
             }
         }
+    }
+
+    previewNode?.let { node ->
+        val canTrash = !node.isProtected && !node.isRestricted
+        MediaPreviewDialog(
+            path = node.path,
+            displayName = node.name,
+            sizeBytes = node.sizeBytes,
+            isDirectory = node.isDirectory,
+            primaryActionLabel = if (canTrash) stringResource(R.string.action_move_to_trash) else null,
+            primaryActionIsDanger = canTrash,
+            onPrimaryAction =
+                if (canTrash) {
+                    {
+                        viewModel.requestMoveToTrash(node)
+                        previewNode = null
+                    }
+                } else {
+                    null
+                },
+            onDismiss = { previewNode = null },
+        )
     }
 }
 
@@ -527,6 +562,7 @@ private fun StorageNodeRow(
     node: StorageNode,
     accentColor: Color,
     onTap: () -> Unit,
+    onPreview: () -> Unit,
     onWhitelist: () -> Unit,
     onTrash: () -> Unit,
 ) {
@@ -537,24 +573,27 @@ private fun StorageNodeRow(
         elevation = GlassElevation.Card,
         isDarkTheme = colors.isDark,
         cornerRadius = 16.dp,
-        onClick = {
-            if (node.isDirectory) {
-                onTap()
-            } else {
-                openWithFileProvider(context, node.path)
-            }
-        },
+        onClick = onTap,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = if (node.isDirectory) Icons.Rounded.Folder else Icons.AutoMirrored.Rounded.InsertDriveFile,
-                contentDescription = null,
-                tint = if (node.isDirectory) accentColor else colors.inkMuted,
-                modifier = Modifier.size(22.dp),
-            )
+            if (node.isDirectory) {
+                Icon(
+                    imageVector = Icons.Rounded.Folder,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(26.dp),
+                )
+            } else {
+                MediaThumbnail(
+                    path = node.path,
+                    isDirectory = false,
+                    size = 38.dp,
+                    modifier = Modifier.clickable(onClick = onPreview),
+                )
+            }
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -577,6 +616,14 @@ private fun StorageNodeRow(
                 color = colors.inkPrimary,
             )
             if (!node.isDirectory && !node.isRestricted) {
+                IconButton(onClick = onPreview) {
+                    Icon(
+                        Icons.Rounded.Visibility,
+                        contentDescription = stringResource(R.string.action_preview),
+                        tint = colors.inkMuted,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
                 IconButton(onClick = { shareWithFileProvider(context, node.path) }) {
                     Icon(
                         Icons.Rounded.Share,
@@ -605,25 +652,6 @@ private fun StorageNodeRow(
                 }
             }
         }
-    }
-}
-
-private fun openWithFileProvider(
-    context: Context,
-    path: String,
-) {
-    runCatching {
-        val file = File(path)
-        if (!file.exists()) return
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-        val ext = file.extension.lowercase()
-        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
-        val intent =
-            Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mime)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        context.startActivity(intent)
     }
 }
 
