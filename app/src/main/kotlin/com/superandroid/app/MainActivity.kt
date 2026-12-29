@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -128,11 +130,18 @@ class MainActivity : AppCompatActivity() {
                                     }
                                 }
                             } else {
+                                val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                                val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                                val compactContentPadding =
+                                    PaddingValues(
+                                        top = if (showSettings) statusTop + 8.dp else statusTop + 66.dp,
+                                        bottom = if (showSettings) navBottom + 16.dp else navBottom + 108.dp,
+                                    )
                                 Box(modifier = Modifier.fillMaxSize()) {
                                     ModeContent(
                                         activeMode = activeMode,
                                         showSettings = showSettings,
-                                        contentPadding = PaddingValues(top = 92.dp, bottom = 96.dp),
+                                        contentPadding = compactContentPadding,
                                         onCloseSettings = { showSettings = false },
                                     )
                                     if (!showSettings) {
