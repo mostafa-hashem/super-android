@@ -1,0 +1,25 @@
+# Gradle & IDE
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing & Secrets
+*.jks
+*.keystore
+signing.properties
+
+# Logs & Test Outputs
+*.log
+*.hprof
+hs_err_pid*
+
+# Baseline Profile generated outputs (keep curated baseline-prof.txt)
+**/src/release/generated/
