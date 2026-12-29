@@ -1,6 +1,5 @@
 package com.superandroid.feature.storage
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.superandroid.core.data.db.ExclusionDao
@@ -10,21 +9,15 @@ import com.superandroid.core.data.db.QuarantineItemEntity
 import com.superandroid.core.data.vault.QuarantineVaultEngine
 import com.superandroid.core.data.vault.VaultMoveResult
 import com.superandroid.core.domain.model.CleanCategory
-import com.superandroid.core.domain.model.FileTypeCategory
 import com.superandroid.core.domain.model.ScanStageProgress
 import com.superandroid.core.domain.model.ScanStageStatus
 import com.superandroid.core.domain.model.StorageNode
 import com.superandroid.core.domain.model.StorageVolumeInfo
 import com.superandroid.core.domain.safety.PathSafetyPolicy
 import com.superandroid.core.interop.AndroidSystemInterop
-import com.superandroid.core.interop.SymlinkSafeFileWalker
+import com.superandroid.feature.storage.data.StorageLensScanner
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,57 +26,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 
-enum class StorageLensPhase {
-    HERO,
-    SCANNING,
-    EXPLORER,
-}
-
-enum class StorageLensTab {
-    VISUAL_MAP,
-    FOLDERS,
-    LARGE_FILES,
-    FILE_TYPES,
-    UNTOUCHED,
-}
-
-enum class VisualMapStyle {
-    SUNBURST,
-    BUBBLES,
-}
-
-@Immutable
-data class StorageLensUiState(
-    val phase: StorageLensPhase = StorageLensPhase.HERO,
-    val volumes: ImmutableList<StorageVolumeInfo> = persistentListOf(),
-    val selectedVolume: StorageVolumeInfo? = null,
-    val activeTab: StorageLensTab = StorageLensTab.VISUAL_MAP,
-    val visualMapStyle: VisualMapStyle = VisualMapStyle.SUNBURST,
-    val discoveredBytes: Long = 0L,
-    val currentPath: String = "",
-    val stages: ImmutableList<ScanStageProgress> = persistentListOf(),
-    val rootNode: StorageNode? = null,
-    val breadcrumbStack: ImmutableList<StorageNode> = persistentListOf(),
-    val largestFiles: ImmutableList<StorageNode> = persistentListOf(),
-    val untouchedFiles: ImmutableList<StorageNode> = persistentListOf(),
-    val typeBreakdown: ImmutableMap<FileTypeCategory, Long> = persistentMapOf(),
-    val statusNotice: String? = null,
-    val pendingTrashNode: StorageNode? = null,
-) {
-    val activeNode: StorageNode?
-        get() = breadcrumbStack.lastOrNull() ?: rootNode
-}
-
 @HiltViewModel
 class StorageLensViewModel
     @Inject
-    constructor(
+    internal constructor(
         private val interop: AndroidSystemInterop,
+        private val scanner: StorageLensScanner,
         private val pathPolicy: PathSafetyPolicy,
         private val vaultEngine: QuarantineVaultEngine,
         private val quarantineDao: QuarantineDao,
@@ -113,12 +65,14 @@ class StorageLensViewModel
         }
 
         fun refreshVolumes() {
-            val vols = interop.queryStorageVolumes()
-            _state.update {
-                it.copy(
-                    volumes = vols.toImmutableList(),
-                    selectedVolume = it.selectedVolume?.takeIf { sel -> vols.any { v -> v.id == sel.id } } ?: vols.firstOrNull(),
-                )
+            viewModelScope.launch(Dispatchers.IO) {
+                val vols = interop.queryStorageVolumes()
+                _state.update {
+                    it.copy(
+                        volumes = vols.toImmutableList(),
+                        selectedVolume = it.selectedVolume?.takeIf { sel -> vols.any { v -> v.id == sel.id } } ?: vols.firstOrNull(),
+                    )
+                }
             }
         }
 
@@ -167,72 +121,23 @@ class StorageLensViewModel
             scanJob =
                 viewModelScope.launch {
                     try {
-                        val walk =
-                            withContext(Dispatchers.IO) {
-                                markStage(0, ScanStageStatus.COMPLETED)
-                                markStage(1, ScanStageStatus.ACTIVE)
-                                val walker = SymlinkSafeFileWalker(pathPolicy, maxConcurrency = 4)
-                                val res =
-                                    walker.walkVolume(vol.rootPath, maxDepth = 10) { path, bytes ->
-                                        _state.update { it.copy(currentPath = path, discoveredBytes = bytes) }
-                                    }
-                                markStage(1, ScanStageStatus.COMPLETED)
-                                markStage(2, ScanStageStatus.COMPLETED)
-                                markStage(3, ScanStageStatus.ACTIVE)
-                                res
-                            }
-
-                        val now = System.currentTimeMillis()
-                        val untouchedCutoff = now - 90L * 86_400_000L
-                        val large =
-                            walk.allFiles
-                                .sortedByDescending { it.sizeBytes }
-                                .take(120)
-                                .map {
-                                    StorageNode(
-                                        path = it.path,
-                                        name = it.name,
-                                        sizeBytes = it.sizeBytes,
-                                        logicalBytes = it.logicalBytes,
-                                        isDirectory = false,
-                                        lastModifiedMs = it.lastModifiedMs,
-                                        typeCategory = it.typeCategory,
-                                    )
-                                }.toImmutableList()
-
-                        val untouched =
-                            walk.allFiles
-                                .filter { it.lastModifiedMs in 1..untouchedCutoff }
-                                .sortedByDescending { it.sizeBytes }
-                                .take(120)
-                                .map {
-                                    StorageNode(
-                                        path = it.path,
-                                        name = it.name,
-                                        sizeBytes = it.sizeBytes,
-                                        logicalBytes = it.logicalBytes,
-                                        isDirectory = false,
-                                        lastModifiedMs = it.lastModifiedMs,
-                                        typeCategory = it.typeCategory,
-                                    )
-                                }.toImmutableList()
-
-                        val types =
-                            walk.allFiles
-                                .groupBy { it.typeCategory }
-                                .mapValues { (_, list) -> list.sumOf { it.sizeBytes } }
-                                .toImmutableMap()
-
-                        markStage(3, ScanStageStatus.COMPLETED)
+                        val result =
+                            scanner.scanVolume(
+                                rootPath = vol.rootPath,
+                                onProgress = { path, bytes ->
+                                    _state.update { it.copy(currentPath = path, discoveredBytes = bytes) }
+                                },
+                                onStage = ::markStage,
+                            )
                         _state.update {
                             it.copy(
                                 phase = StorageLensPhase.EXPLORER,
-                                rootNode = walk.rootNode,
-                                breadcrumbStack = listOf(walk.rootNode).toImmutableList(),
-                                largestFiles = large,
-                                untouchedFiles = untouched,
-                                typeBreakdown = types,
-                                discoveredBytes = walk.rootNode.sizeBytes,
+                                rootNode = result.rootNode,
+                                breadcrumbStack = listOf(result.rootNode).toImmutableList(),
+                                largestFiles = result.largestFiles,
+                                untouchedFiles = result.untouchedFiles,
+                                typeBreakdown = result.typeBreakdown,
+                                discoveredBytes = result.rootNode.sizeBytes,
                             )
                         }
                     } catch (_: CancellationException) {

@@ -45,6 +45,9 @@ data class SuperColorPalette(
     val healthA: Color,
     val healthB: Color,
 ) {
+    val chartPalette: List<Color>
+        get() = listOf(storageA, storageB, appsA, successEmerald, smartCleanB, warningAmber)
+
     fun accentPair(mode: SuperMode): Pair<Color, Color> =
         when (mode) {
             SuperMode.SMART_CLEAN -> smartCleanA to smartCleanB

@@ -1,0 +1,69 @@
+---
+description: Master index of all Super Android agent rules — read this file first; it binds the full set
+alwaysApply: true
+---
+
+# Super Android — Rules Index
+
+**Rule files** live in `.cursor/rules/`. Cross-cutting rules use **`alwaysApply: true`**. Task-specific architecture, safety, Liquid Glass, mobile UX, and quality rules load via descriptions/globs and whenever this index is read.
+
+**Mandatory full-set binding:** Opening or working in this repository binds the applicable rules below immediately. Read the relevant companion files before implementing — never wait for individual files to be `@`-mentioned.
+
+| # | Work | Read |
+| --- | --- | --- |
+| 1 | Entry point & project map | `rules.mdc` (this file) |
+| 2 | Implementation, diagnostics, async lifecycle & verification | [Engineering quality](engineering-quality.mdc) |
+| 3 | Module boundaries, feature structure & MVI state | [Architecture and state](architecture-and-state.mdc) |
+| 4 | App entry points, startup bootstrap, DI & root shell | [Clean main](clean-main.mdc) |
+| 5 | UI, themes, typography, localization, RTL & accessibility | [Design system](mandatory-design.mdc) |
+| 6 | User actions, confirmations, feedback & state views | [Interaction UX](interaction-ux.mdc) |
+| 7 | Native Android edge-to-edge, back, insets, permissions & flavors | [Android mobile](android-mobile.mdc) |
+| 8 | AGSL Liquid Glass tiers, nebula, motion, scanners & power | [Liquid Glass & motion](super-android-liquid-glass.mdc) |
+| 9 | Trash-first vault, confirmations, denylists & Shizuku/Root | [Safety & privilege](super-android-safety-and-privilege.mdc) |
+| 10 | Developer comments & docs language | [English comments](english-comments-only.mdc) |
+| 11 | Git commit messages | [Git commits](git-commits.mdc) |
+| 12 | Splitting multi-step work into atomic commits | [Commit checkpoints](commit-checkpoints.mdc) |
+
+---
+
+## Module Map
+
+| Module | Role |
+| --- | --- |
+| `:app` | Minimal `MainActivity` & `SuperApplication`, `bootstrap/AppBootstrapper`, `shell/SuperAppShell`, `SuperOperationService`, zero-`INTERNET` `foss` flavor |
+| `:core:liquidglass` | 3-tier adaptive optical Liquid Glass engine (AGSL shaders, tilt sensor, `FrameBudgetGovernor`, `AdaptiveLuminanceGuard`, `LivingNebulaBackground`) |
+| `:core:designsystem` | `SuperColorPalette` (Obsidian Cosmic & Porcelain Crystal), typography (`tnum`), `HapticEngine`, `feedback/AppFeedback`, modular glass components, EN/AR `strings.xml` |
+| `:core:domain` | Pure Kotlin JVM module (zero Android/Compose imports): models, `PathSafetyPolicy`, `PackageSafetyPolicy`, classifiers, duplicate pipeline, corpse matcher, debloater catalog |
+| `:core:data` | Room DB (`SuperDatabase`), DataStore (`PreferencesRepository`), `QuarantineVaultEngine`, `QuarantineExpiryWorker`, Hilt `DataModule` |
+| `:core:android-interop` | `Os.lstat` symlink-safe walker, `StorageStatsManager`, `PackageManager`, `BatteryManager`, `MediaStore`, optional `AccessibilityCacheHelperService` |
+| `:core:privilege` | Unified `PrivilegeCoordinator`, Shizuku AIDL `UserService` (`ISuperPrivilegedService`), opt-in Root (`libsu`) with defense-in-depth denylists |
+| `:feature:smartclean`, `:feature:apps`, `:feature:storage`, `:feature:health`, `:feature:settings` | Strict MVI feature modules |
+| `:benchmark` | Macrobenchmark startup & frame-timing harness |
+
+### Feature Package Layout
+
+Every feature module follows the same layout:
+
+```text
+com.superandroid.feature.<name>/
+├── <Feature>Contract.kt     # Phase/filter enums, @Immutable UiState, UiEffect
+├── <Feature>ViewModel.kt    # Thin state & intent coordinator (no raw File/Intent/Zip work)
+├── <Feature>Screen.kt       # Thin screen entry composing sections & dialogs
+├── data/                    # Feature scanners, executors, repositories & diagnostics collectors
+└── ui/                      # Focused, cohesive section/row/dialog composables
+```
+
+---
+
+## Priority When Rules Overlap
+
+1. **`super-android-safety-and-privilege.mdc`** wins for user data protection, zero snake oil, Quarantine Vault invariants, confirmations, symlink safety, and Shizuku/Root denylists.
+2. **`architecture-and-state.mdc`**, **`clean-main.mdc`**, and **`engineering-quality.mdc`** win for module boundaries, minimal entry points, off-main I/O, lifecycle ownership, and verification.
+3. **`super-android-liquid-glass.mdc`**, **`mandatory-design.mdc`**, **`interaction-ux.mdc`**, and **`android-mobile.mdc`** win for tokens, shaders, scanners, feedback helpers, RTL/bidi, insets, permissions, and accessibility.
+4. **`english-comments-only.mdc`**, **`git-commits.mdc`**, and **`commit-checkpoints.mdc`** govern language and Git hygiene.
+
+---
+
+## Assistant Replies
+
+For Mostafa's projects, start replies with `Mostafa,` (in English) or `مصطفى،` (in Arabic). Keep replies concise while reporting meaningful changes, verified checks, and any blockers or unverified targets. In Arabic replies, place code, commands, JSON, and file paths in separate LTR blocks.

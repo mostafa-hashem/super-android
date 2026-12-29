@@ -1,0 +1,30 @@
+---
+description: Super Android optical Liquid Glass engine, Obsidian/Porcelain tokens, orbital scanners, busy docks, and 60/120Hz motion discipline
+globs: core/liquidglass/**, core/designsystem/**, feature/**
+alwaysApply: false
+---
+
+# Super Android — Liquid Glass & Motion
+
+## 3-tier optical rendering engine
+
+- Preserve the adaptive 3-tier pipeline in `:core:liquidglass`:
+  - **Tier A (API 33+):** AGSL `RuntimeShader` SDF bevel, Snell-inspired refraction, subtle chromatic RGB dispersion, tilt-coupled specular rim, and micro-grain dithering.
+  - **Tier B (API 31–32 / throttled GPU):** `RenderEffect`-compatible frosted optical gradients and directional specular rims.
+  - **Tier C (API 26–30 / Low-RAM / Battery Saver):** Zero-blur calibrated translucent obsidian/porcelain frost with crisp `1dp` specular rims.
+- Support both dark **Obsidian Cosmic Glass** (`VoidBase #08070F`) and light **Porcelain Liquid Crystal** (`#F4F5FB`), optional Material You harmony, and automatic/manual **High-Contrast** opaque surfaces (`2dp` borders, zero decorative glow/blur).
+- Keep per-mode accent pairs consistent:
+  - **Smart Clean:** Cosmic Violet → Neon Magenta
+  - **Apps:** Royal Indigo → Electric Orchid
+  - **Storage Lens:** Space Cyan → Ultraviolet Orchid
+  - **Health:** Protection Sky → Emerald Pulse
+
+## Scanners, busy states & motion craft
+
+- **Never use stock `CircularProgressIndicator` or `LinearProgressIndicator`.**
+  - Use `OrbitalDualRingScanner` (with stacked stage checklist cards and rolling tabular byte odometer) for scans.
+  - Use `LiquidGlassBusyDock` (with 8-spoke `LiquidGlassActivitySpinner` and bottom luminous progress/comet ribbon) for active clean/mutating actions.
+  - Use `LiquidGlassActivitySpinner` inside a `LiquidGlassSurface` pill for list loading states.
+- Give glowing circular CTAs (`GlowingCircularCta`) unclipped transparent outer canvas padding so radial bloom halos never clip.
+- Pause all continuous `withFrameNanos` / shader / sensor loops when backgrounded (`repeatOnLifecycle(Lifecycle.State.STARTED)`), when idle/settled, or when Reduce Motion / High-Contrast is active.
+- Zero `Bitmap`, `Paint`, `Path`, or `Shader` allocations inside `Canvas` / `DrawScope` per-frame lambdas; cache with `remember` / `drawWithCache`.

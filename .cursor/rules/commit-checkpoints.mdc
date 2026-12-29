@@ -1,0 +1,40 @@
+---
+description: Use during multi-step implementation, refactoring, feature work, or bug fixes to periodically check when to create focused, atomic Git commits instead of one oversized commit
+alwaysApply: false
+---
+
+# Commit Checkpoints
+
+Check periodically during work in a Git repository whether completed changes should be committed now rather than accumulating into one large, mixed diff.
+
+## When to check and commit
+
+Pause and inspect `git status` and `git diff --stat` at natural boundaries, then commit when any of the following holds:
+
+| Boundary | Action |
+| --- | --- |
+| A discrete sub-task or layer is complete and verified (schema, model, service, UI component, wiring, or standalone fix) | Commit that unit before starting the next one |
+| Switching from preparatory refactoring to new behavior (or starting a risky change) | Commit the clean, behavior-preserving refactor first |
+| Mechanical changes are done (formatting, renames, dependency updates, generated files, or docs) | Commit them separately from logic changes |
+| The diff is growing across multiple concerns or many files while already containing a coherent, working slice | Stage and commit the completed slice now |
+
+## Split large tasks into atomic commits
+
+- Plan logical commit boundaries up front for large or multi-layer tasks so each commit represents one cohesive reason to change.
+- Keep every commit self-contained and working: no broken imports, half-implemented functions, or failing checks introduced by the slice.
+- Stage selectively (`git add <paths>` or patch staging) when the working tree holds more than one concern. Never run `git add -A` blindly when unrelated edits or untracked files are present.
+- Keep unrelated bug fixes, cleanup, and feature work in separate commits.
+
+## Pre-commit verification and hygiene
+
+- Before each checkpoint commit, run the fast checks relevant to the touched files (`ktlintCheck`, `detekt`, targeted unit tests) and review `git status` plus `git diff --staged`.
+- Follow [Git commits](git-commits.mdc) for every commit message: English, concise, focused on **why**, matching repository style, and never adding AI/agent co-author trailers.
+- When multiple commits are created during a task, summarize the commits (hash and subject) in the final report, along with anything intentionally left uncommitted.
+
+## Guardrails (when not to commit)
+
+- **Do not** commit broken, half-finished, or unverified work just to create a checkpoint.
+- **Do not** commit if the user asked not to commit, asked to review changes first, or requested edits without Git history changes.
+- **Do not** stage, modify, or revert pre-existing uncommitted user changes outside the current task.
+- **Do not** commit secrets, credentials, local `.env` files, build outputs, or scratch artifacts.
+- **Never** push, force-push, rebase shared history, or amend already-pushed commits unless the user explicitly asks.

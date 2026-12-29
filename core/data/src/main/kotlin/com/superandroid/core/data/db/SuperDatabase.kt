@@ -85,6 +85,9 @@ interface QuarantineDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: QuarantineItemEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entities: List<QuarantineItemEntity>)
+
     @Query("DELETE FROM quarantine_items WHERE id = :id")
     suspend fun deleteById(id: String)
 

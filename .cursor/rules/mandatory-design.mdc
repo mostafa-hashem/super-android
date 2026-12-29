@@ -1,0 +1,15 @@
+---
+description: Use when designing or editing UI, themes, typography, localization, RTL/bidi, accessibility, or shared visual components
+alwaysApply: false
+---
+
+# Design System
+
+- Reuse shared components from `:core:designsystem` (`LtrIsolatedText`, `GlowingCircularCta`, `TelemetryGlassRing`, `OrbitalDualRingScanner`, `SafetyBadge`, `InlineCoralConfirmationBar`, `LiquidGlassActivitySpinner`, `LiquidGlassBusyDock`, `MediaThumbnail`, `MediaPreviewDialog`, `FloatingCapsuleDock`, `LiquidGlassSidebar`, `CompactGlassTopBar`). Extend the shared component when multiple features share a need.
+- Use semantic theme tokens from `LocalSuperColors.current` (`SuperColorPalette`, including `chartPalette`) and `SuperTextStyles`. Keep color hex literals strictly inside `SuperTheme.kt` and shader palettes — never hardcode `Color(0xFF...)` inside feature screens.
+- Use tabular numerals (`SuperTextStyles.TabularFeature` / `"tnum"`) on all byte sizes, percentages, counters, temperatures, voltages, and odometer readouts.
+- Localize every user-facing string — including enum labels, status text, accessible `contentDescription`s, error fallbacks, menus, and dialogs — in both `core/designsystem/src/main/res/values/strings.xml` and `core/designsystem/src/main/res/values-ar/strings.xml`. Keep keys aligned across English and Arabic.
+- Wrap paths, package IDs, version strings, byte values, and technical expressions in `LtrIsolatedText` so punctuation never scrambles inside Arabic RTL layouts.
+- Mirror only directional controls for RTL (`Icons.AutoMirrored.*`, `Start`/`End` alignment and padding). Allow text to scale cleanly up to 200% system font scale without clipping essential content.
+- Give interactive controls accessible roles, labels, and state descriptions. Pair status colors and icons with text or semantics. Honor High-Contrast mode and Reduce Motion (`LocalLiquidGlassEnvironment.current`).
+- Match thumbnail decoding sizes (`rememberVideoThumbnail` / Coil `AsyncImage`) to display bounds and load frames off the main thread.

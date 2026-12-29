@@ -1,0 +1,24 @@
+---
+description: Use when implementing or verifying changes across Super Android modules, including diagnostics, async lifecycle, testing, performance, and release checks
+alwaysApply: false
+---
+
+# Engineering Quality
+
+## Scope and reuse
+
+- Trace the affected entry points, callers, and failure paths before editing. For a bug, follow its cause to the code that owns the behavior and fix it there.
+- Choose the smallest complete change that fits the repository. Reuse an existing component, helper, or repository first, then a standard Kotlin/Android API, then an existing dependency. Add new dependencies or abstractions only when needed.
+- Cover affected callers, contracts, and fixtures. Preserve compatibility, data integrity, validation, error handling, security, and accessibility while simplifying implementation.
+
+## Implementation and verification
+
+- Follow Kotlin 2.1, `.editorconfig`, `ktlint`, and `config/detekt/detekt.yml` conventions (`maxIssues: 0`, `MaxLineLength: 140`, `LargeClass: 800`, `LongMethod: 140`, `NestedBlockDepth: 5`, `TooManyFunctions: 25` in classes / `30` in files).
+- Validate untrusted inputs at boundaries. Handle expected failures explicitly, retain diagnostic context for unexpected failures, and avoid leaking sensitive paths or private data in logs.
+- Give coroutines, flows, listeners, sensors, and workers a clear owner (`viewModelScope`, `LifecycleOwner`, `repeatOnLifecycle`). Cancel or unregister cleanly, guard against stale responses, and handle background errors.
+- Keep Compose composition, `DrawScope`, and main-thread callbacks free of blocking I/O (`File`, `StatFs`, `PackageManager`, `MessageDigest`, `Room`) and repeated allocations. Batch database writes (`insertAll`) and use stable `LazyColumn` keys.
+- Run formatting, static analysis, tests, and debug build checks using Windows PowerShell `;` chaining (never `&&` in PowerShell 5.1):
+  - `.\gradlew.bat ktlintCheck detekt testDebugUnitTest :core:domain:test :app:assembleDebug`
+- Fix diagnostics introduced by the change. Avoid unrelated repository-wide edits.
+- For behavior changes, add or update focused unit tests. Test filesystem and vault behavior strictly with disposable temp sandboxes.
+- Report which checks ran and which targets still need real-device verification (e.g., Shizuku, Root, SD/OTG hot-unplug, API 33+ AGSL shaders, TalkBack).

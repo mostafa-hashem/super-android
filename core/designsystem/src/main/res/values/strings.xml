@@ -105,6 +105,8 @@
   <string name="sc_permission_body">Super Android scans locally on your device to measure caches, duplicates, and leftovers. Nothing is ever uploaded.</string>
   <string name="sc_failure_inspector_title">Operation Report</string>
   <string name="sc_outcome_counts">Succeeded: %1$d · Skipped: %2$d · Failed: %3$d</string>
+  <string name="sc_cleaning_items">Cleaning selected items…</string>
+  <string name="sc_cleaning_progress">Cleaning %1$d of %2$d · %3$s</string>
 
   <!-- Apps -->
   <string name="apps_search_hint">Search apps or package IDs</string>
@@ -118,6 +120,7 @@
   <string name="apps_filter_unused_90">Unused 90d+</string>
   <string name="apps_sort_label">Sort</string>
   <string name="apps_empty">No apps match this filter.</string>
+  <string name="apps_loading">Loading installed apps…</string>
   <string name="apps_action_inspect_files">Inspect Files</string>
   <string name="apps_action_backup_apk">Backup APK</string>
   <string name="apps_action_clear_cache">Clear Cache</string>
@@ -198,7 +201,15 @@
   <string name="settings_title">Settings</string>
   <string name="settings_sec_appearance">Appearance &amp; Liquid Glass</string>
   <string name="settings_theme">Theme</string>
+  <string name="settings_theme_dark">Obsidian Dark</string>
+  <string name="settings_theme_light">Porcelain Light</string>
+  <string name="settings_theme_system">System</string>
   <string name="settings_glass_tier">Liquid Glass Tier</string>
+  <string name="settings_tier_auto">Auto</string>
+  <string name="settings_tier_ultra">Ultra Liquid</string>
+  <string name="settings_tier_balanced">Balanced Blur</string>
+  <string name="settings_tier_classic">Classic Frost</string>
+  <string name="settings_tier_battery">Battery Saver</string>
   <string name="settings_material_you">Material You Harmony</string>
   <string name="settings_high_contrast">High-Contrast Mode</string>
   <string name="settings_sec_safety">Safety &amp; Deletion</string>
@@ -208,6 +219,9 @@
   <string name="settings_old_threshold">Old File Age Threshold</string>
   <string name="settings_sec_privilege">Privilege Hub</string>
   <string name="settings_shizuku_status">Shizuku Status</string>
+  <string name="settings_shizuku_running">Running</string>
+  <string name="settings_shizuku_stopped">Stopped</string>
+  <string name="settings_shizuku_summary">%1$s: %2$s (%3$s)</string>
   <string name="settings_shizuku_guide">Android 11+ Wireless Debugging pairing guide available inside Shizuku app.</string>
   <string name="settings_root_opt_in">Enable Root Backend (Optional)</string>
   <string name="settings_root_warning">Never requested automatically. Enforces the identical path &amp; package denylist.</string>

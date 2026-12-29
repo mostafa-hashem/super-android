@@ -1,0 +1,15 @@
+---
+description: Use when creating, editing, or wiring MainActivity, SuperApplication, startup bootstrap, Hilt DI, root app shell, or flavor targets
+alwaysApply: false
+---
+
+# Clean Main
+
+- Keep `MainActivity.kt` limited to edge-to-edge setup, `super.onCreate(savedInstanceState)`, window size-class calculation, and launching `SuperAppShell`. Keep screens, navigation chrome, themes, state, and business logic out of `MainActivity`.
+- Keep `SuperApplication.kt` limited to `@HiltAndroidApp`, `WorkManager` `Configuration.Provider`, and a single call to `appBootstrapper.initialize(this)`.
+- Move startup orchestration into `app/src/main/kotlin/com/superandroid/app/bootstrap/AppBootstrapper.kt`:
+  - Split startup work into small, named initializers (privilege monitoring, periodic WorkManager scheduling, etc.).
+  - Run only prerequisites required before first render synchronously; defer heavy work off the main thread or on demand.
+- Place the root declarative shell (`SuperTheme`, `LivingNebulaBackground`, `SharedTransitionLayout`, `LiquidGlassSidebar` vs `FloatingCapsuleDock`, `CompactGlassTopBar`, `BackHandler`, and `ModeContent`) inside `app/src/main/kotlin/com/superandroid/app/shell/SuperAppShell.kt`.
+- Keep Hilt registration inside dedicated `@Module` files (such as `core/data/di/DataModule.kt`) and feature-scoped state inside Hilt ViewModels. Never store feature state or loose subscriptions as top-level globals or inline callbacks in `MainActivity`.
+- Keep product flavor differences (`foss` zero-`INTERNET` default vs `full`) behind typed configuration or flavor source sets with zero duplicated bootstrap logic.

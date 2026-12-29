@@ -2,7 +2,6 @@ package com.superandroid.feature.settings
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +17,6 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,10 +35,16 @@ import com.superandroid.core.designsystem.theme.SuperTextStyles
 import com.superandroid.core.domain.model.AppLanguage
 import com.superandroid.core.domain.model.DeleteMode
 import com.superandroid.core.domain.model.PrivilegePreference
+import com.superandroid.core.domain.model.PrivilegeTier
 import com.superandroid.core.domain.model.ThemeMode
 import com.superandroid.core.liquidglass.GlassElevation
 import com.superandroid.core.liquidglass.GlassTier
 import com.superandroid.core.liquidglass.LiquidGlassSurface
+import com.superandroid.feature.settings.ui.ChoicePill
+import com.superandroid.feature.settings.ui.SettingsCard
+import com.superandroid.feature.settings.ui.ToggleRow
+import com.superandroid.feature.settings.ui.glassTierLabel
+import com.superandroid.feature.settings.ui.themeModeLabel
 
 @Composable
 fun SettingsScreen(
@@ -76,14 +80,13 @@ fun SettingsScreen(
             }
         }
 
-        // Appearance & Liquid Glass.
         item {
             SettingsCard(title = stringResource(R.string.settings_sec_appearance)) {
                 Text(stringResource(R.string.settings_theme), style = SuperTextStyles.Micro, color = colors.inkMuted)
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemeMode.entries.forEach { mode ->
                         ChoicePill(
-                            label = mode.name.replace('_', ' '),
+                            label = themeModeLabel(mode),
                             selected = prefs.themeMode == mode,
                             onClick = { viewModel.setTheme(mode) },
                         )
@@ -93,7 +96,7 @@ fun SettingsScreen(
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassTier.entries.forEach { tier ->
                         ChoicePill(
-                            label = tier.name.replace('_', ' '),
+                            label = glassTierLabel(tier),
                             selected = prefs.glassTier == tier,
                             onClick = { viewModel.setGlassTier(tier) },
                         )
@@ -104,7 +107,6 @@ fun SettingsScreen(
             }
         }
 
-        // Safety & Deletion.
         item {
             SettingsCard(title = stringResource(R.string.settings_sec_safety)) {
                 Text(stringResource(R.string.settings_delete_mode), style = SuperTextStyles.Micro, color = colors.inkMuted)
@@ -145,12 +147,28 @@ fun SettingsScreen(
             }
         }
 
-        // Privilege Hub.
         item {
             SettingsCard(title = stringResource(R.string.settings_sec_privilege)) {
                 val priv = state.privilegeStatus
+                val tierLabel =
+                    stringResource(
+                        when (priv.activeTier) {
+                            PrivilegeTier.STANDARD -> R.string.privilege_standard
+                            PrivilegeTier.SHIZUKU -> R.string.privilege_shizuku
+                            PrivilegeTier.ROOT -> R.string.privilege_root
+                        },
+                    )
+                val runningLabel =
+                    stringResource(
+                        if (priv.isShizukuRunning) R.string.settings_shizuku_running else R.string.settings_shizuku_stopped,
+                    )
                 Text(
-                    "${stringResource(R.string.settings_shizuku_status)}: ${priv.activeTier.name} (running=${priv.isShizukuRunning})",
+                    stringResource(
+                        R.string.settings_shizuku_summary,
+                        stringResource(R.string.settings_shizuku_status),
+                        tierLabel,
+                        runningLabel,
+                    ),
                     style = SuperTextStyles.BodyMedium,
                     color = colors.inkPrimary,
                 )
@@ -171,7 +189,6 @@ fun SettingsScreen(
             }
         }
 
-        // General.
         item {
             SettingsCard(title = stringResource(R.string.settings_sec_general)) {
                 Text(stringResource(R.string.settings_language), style = SuperTextStyles.Micro, color = colors.inkMuted)
@@ -247,63 +264,5 @@ fun SettingsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SettingsCard(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    val colors = LocalSuperColors.current
-    LiquidGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = GlassElevation.Card,
-        isDarkTheme = colors.isDark,
-        cornerRadius = 20.dp,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = SuperTextStyles.Heading, color = colors.inkPrimary)
-            content()
-        }
-    }
-}
-
-@Composable
-private fun ToggleRow(
-    label: String,
-    checked: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    val colors = LocalSuperColors.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = SuperTextStyles.Body, color = colors.inkPrimary, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onToggle)
-    }
-}
-
-@Composable
-private fun ChoicePill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = LocalSuperColors.current
-    LiquidGlassSurface(
-        elevation = GlassElevation.Pill,
-        isDarkTheme = colors.isDark,
-        tintColor = if (selected) colors.smartCleanA.copy(alpha = 0.36f) else null,
-        onClick = onClick,
-    ) {
-        Text(
-            text = label,
-            style = SuperTextStyles.Micro.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium),
-            color = colors.inkPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-        )
     }
 }

@@ -1,0 +1,22 @@
+---
+description: Use for feature structure, module boundaries, MVI state ownership, caching, and concurrent mutations
+alwaysApply: false
+---
+
+# Architecture and State
+
+- Respect strict Gradle module boundaries:
+  - `:core:domain` is pure Kotlin JVM — never import `android.*`, Compose, Hilt, or Room.
+  - All `android.*` system calls, `Os.lstat`, and binder/AIDL IPC live strictly in `:core:android-interop` and `:core:privilege`.
+  - Feature modules never depend on each other; shared UI and helpers live in `:core:designsystem` and `:core:liquidglass`.
+- Organize every feature module consistently:
+  - `<Feature>Contract.kt`: phase/filter/sort enums, `@Immutable` `UiState`, and `UiEffect`.
+  - `<Feature>ViewModel.kt`: thin state and intent coordinator; delegates scanning, execution, filtering, file I/O, and system intents to `data/`.
+  - `<Feature>Screen.kt`: thin screen entry composing sections and dialogs from `ui/`.
+  - `data/`: repositories, scanners, executors, and diagnostics collectors.
+  - `ui/`: cohesive section, row, toolbar, and dialog composables (avoid 600+ line UI monoliths).
+- Keep entry points minimal; see [Clean main](clean-main.mdc) for `MainActivity`, `SuperApplication`, `AppBootstrapper`, and `SuperAppShell`.
+- Use strict MVI exposed via `StateFlow` (UI state) and `SharedFlow` (one-shot effects), collected with `collectAsStateWithLifecycle()`. Mark state classes `@Immutable` and use `kotlinx.collections.immutable` (`ImmutableList`, `ImmutableSet`, `ImmutableMap`).
+- Give each piece of state one owner. Model hero/initial, loading/scanning, ready, empty, filtered-empty, permission-denied, and recoverable error states explicitly.
+- Guard repeated or destructive intents explicitly with `Mutex.tryLock()` or active-`Job` checks. Protect newer state from late or canceled background work (`CancellationException` must always restore clean state, never report as error).
+- Inject dependencies with Hilt (`@Inject constructor` on repositories/scanners/executors) so boundaries remain testable.

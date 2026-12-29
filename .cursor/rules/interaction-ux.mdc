@@ -1,0 +1,15 @@
+---
+description: Use for user actions, confirmations, busy states, lists, navigation, and transient feedback
+alwaysApply: false
+---
+
+# Interaction and UX
+
+- Respond immediately to user input with tactile haptics (`LocalHapticEngine.current`) and damped press scale (`LiquidGlassSurface`). Keep top/bottom navigation chrome interactive while background scans run.
+- Keep results visible during active operations instead of flashing blank loading screens. During Smart Clean execution, keep `ResultsWorkspace` dimmed and non-interactive while showing `LiquidGlassBusyDock` with throttled live progress (`~16 Hz`).
+- Scope busy and disabled states to the affected controls. Prevent duplicate submission across taps and dialogs with `Mutex.tryLock()` or active-`Job` checks.
+- Confirm destructive or hard-to-reverse actions with localized consequence using `InlineCoralConfirmationBar`. Separate uninstall confirmation from leftover cleanup confirmation. Never show completion until post-operation verification succeeds.
+- Route all transient feedback toasts through `com.superandroid.core.designsystem.feedback.AppFeedback` so overlapping toasts cancel cleanly. Do not call `Toast.makeText(...)` directly inside feature screens or components.
+- Preserve scroll position, filter, and selection when unrelated state updates. Keep stable keys on every `LazyColumn` / `LazyGrid` item.
+- Render empty, filtered-empty, healthy/all-clean, permission-denied, partial-scan warning, and retryable error states honestly with clear recovery actions.
+- Announce confirmation bars and busy docks to assistive technology via `LiveRegionMode.Polite`.

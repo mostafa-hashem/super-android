@@ -1,0 +1,34 @@
+---
+description: Zero snake oil, Quarantine Vault safety, separate confirmations, symlink safety, and defense-in-depth privilege denylists
+globs: core/domain/**, core/data/**, core/android-interop/**, core/privilege/**, feature/**
+alwaysApply: false
+---
+
+# Super Android — Safety & Privilege Policy
+
+## Core safety invariants
+
+- **Zero snake oil:** Never add fake RAM boosters, placebo task killers, fake CPU coolers, or fabricated junk sizes. Every reported metric must originate from real filesystem traversal or official Android APIs.
+- **100% offline-first:** No ads, no analytics SDKs, no cloud uploads, no `INTERNET` permission in the default `foss` flavor.
+- **Opt-in review items:** Ambiguous items, obsolete APKs, messenger sent media, duplicates, large old files, and app leftovers must default to **unchecked** (`defaultSelected = false`, `isSelected = false`).
+- **Duplicate keep-one invariant:** Never allow selecting every copy in a duplicate group — always preserve at least one copy (`DuplicatePipeline.canToggleSelection`).
+- **Separate confirmations:** App uninstall and post-uninstall leftover cleanup must confirm separately. Never trigger leftover hunting if the user canceled uninstall or if the package is still installed.
+- **Honest reporting:** Never show `100%` completion until the worker returns verified results. Report skipped, restricted, and failed items honestly after verification.
+
+## Trash-first Quarantine Vault
+
+- Default deletion to the 30-day reversible `QuarantineVaultEngine`:
+  - Ensure `.nomedia` exists inside the vault directory so MediaStore never re-indexes quarantined media.
+  - Try atomic same-volume `renameTo` first with zero pre-hashing overhead.
+  - On cross-mount copy fallback, verify free space (`required * 1.15`), stream copy with a 256 KB buffer computing SHA-256 in a single pass, verify size before deleting the original, and roll back cleanly on failure.
+  - Handle restore conflicts safely (`ASK` / `KEEP_BOTH_RENAME` / `SKIP`) — never silently overwrite existing user files.
+- Direct permanent deletion must remain an explicit toggle and display `warning_permanent_delete` inside `InlineCoralConfirmationBar`.
+
+## Symlink, path & privilege defense in depth
+
+- Never follow symlinks, bind mounts, or mount boundaries during scanning, sizing, hashing, or deletion (`SymlinkSafeFileWalker` / `Os.lstat`).
+- Enforce `PathSafetyPolicy` and `PackageSafetyPolicy` at **every layer**: domain planning, UI actions, `ShizukuUserService` (UID 2000), and Root helper calls (`libsu`).
+- Hard-block OS partitions, essential shared-storage root folders, active encrypted messenger databases (`msgstore.db*`, `wa.db*`, `*.crypt12/14/15`, `signal.db*`, `key`), Super Android's own vault/backup folders, critical system packages, and self package.
+- Never prompt for Root automatically. Gracefully degrade from Shizuku to Standard if the binder dies mid-session.
+- Never concatenate unsanitized package names or paths into shell commands. Validate package names strictly and use typed AIDL RPCs or argument arrays.
+- Optional `AccessibilityCacheHelperService` must stay strictly opt-in, prominently disclosed, and scoped solely to tapping "Clear cache" on App Info screens.

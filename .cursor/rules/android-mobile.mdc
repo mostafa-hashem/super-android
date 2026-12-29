@@ -1,0 +1,16 @@
+---
+description: Use for native Android mobile behavior including edge-to-edge, insets, predictive back, permissions, adaptive layouts, and offline flavor builds
+alwaysApply: false
+---
+
+# Android Mobile
+
+Applies alongside [Architecture and state](architecture-and-state.mdc), [Design system](mandatory-design.mdc), and [Interaction UX](interaction-ux.mdc).
+
+- Support Android `minSdk = 26` through `compileSdk / targetSdk = 36` with mandatory edge-to-edge (`enableEdgeToEdge()`) and 16KB page-size aligned native packaging (`useLegacyPackaging = false`).
+- Assign one clear owner for `WindowInsets` (`statusBars`, `navigationBars`, `safeDrawing`). Pass resolved `contentPadding: PaddingValues` down to feature screens so content scrolls cleanly behind translucent top bars and floating docks without clipping.
+- Handle system Back / predictive back cleanly (`BackHandler` for in-shell overlays such as Settings) so users never exit the app unexpectedly.
+- Support adaptive layouts via `WindowWidthSizeClass`: compact phones use `CompactGlassTopBar` + `FloatingCapsuleDock`; expanded/tablet/foldable widths use the left `LiquidGlassSidebar`.
+- Request permissions just-in-time with a calm rationale dialog explaining what stays offline and how to revoke. Gracefully handle denied, restricted (`Android/data`), and revoked states.
+- Keep external file/folder intents safe: use `FileProvider` with `FLAG_GRANT_READ_URI_PERMISSION`, avoid routing folder intents to browsers, and handle missing viewer apps cleanly via `AppFeedback`.
+- Preserve the zero-`INTERNET` guarantee on the default `foss` flavor. Never commit signing keys, keystores, or local credentials.

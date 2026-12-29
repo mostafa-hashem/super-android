@@ -1,0 +1,10 @@
+---
+description: Use when writing or editing source code, comments, docstrings, or developer annotations
+alwaysApply: false
+---
+
+# English-Only Developer Comments
+
+- Write new and edited source comments, KDoc, SQL comments, and developer annotations in English. Explain non-obvious intent and constraints.
+- Use `core/designsystem/src/main/res/values/strings.xml` and `values-ar/strings.xml` for user-facing copy. See [Design system](mandatory-design.mdc).
+- Follow [Git commits](git-commits.mdc) when writing commit messages.

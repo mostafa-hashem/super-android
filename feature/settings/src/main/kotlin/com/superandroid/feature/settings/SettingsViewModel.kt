@@ -5,13 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.runtime.Immutable
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.superandroid.core.data.db.ExclusionDao
 import com.superandroid.core.data.prefs.PreferencesRepository
-import com.superandroid.core.data.prefs.UserPreferences
 import com.superandroid.core.domain.model.AppLanguage
 import com.superandroid.core.domain.model.DeleteMode
 import com.superandroid.core.domain.model.ExclusionKind
@@ -20,11 +18,8 @@ import com.superandroid.core.domain.model.PrivilegePreference
 import com.superandroid.core.domain.model.ThemeMode
 import com.superandroid.core.liquidglass.GlassTier
 import com.superandroid.core.privilege.PrivilegeCoordinator
-import com.superandroid.core.privilege.PrivilegeStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,13 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-@Immutable
-data class SettingsUiState(
-    val prefs: UserPreferences = UserPreferences(),
-    val privilegeStatus: PrivilegeStatus = PrivilegeStatus(),
-    val exclusions: ImmutableList<ExclusionRule> = persistentListOf(),
-)
 
 @HiltViewModel
 class SettingsViewModel
